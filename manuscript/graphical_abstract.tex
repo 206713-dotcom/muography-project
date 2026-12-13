@@ -1,0 +1,93 @@
+\documentclass[tikz, border=12pt]{standalone}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{amsmath}
+\usepackage{newtxtext}
+\usepackage{newtxmath}
+\usepackage{xcolor}
+\usetikzlibrary{arrows.meta, positioning, calc, shapes.geometric}
+
+\definecolor{navy}{HTML}{1B365D}
+\definecolor{tealaccent}{HTML}{1F6F78}
+\definecolor{slate}{HTML}{4A5568}
+\definecolor{tintbg}{HTML}{F4F7FB}
+\definecolor{rulegray}{HTML}{CBD5E1}
+\definecolor{warmbg}{HTML}{FBF5E6}
+\definecolor{amberline}{HTML}{B45309}
+
+\begin{document}
+\begin{tikzpicture}[
+    >=Latex,
+    font=\small,
+    stage/.style={
+        draw=navy,
+        fill=tintbg,
+        rounded corners=4pt,
+        line width=0.9pt,
+        minimum width=3.55cm,
+        minimum height=1.55cm,
+        align=center,
+        inner sep=5pt
+    },
+    accent/.style={
+        draw=tealaccent,
+        fill=tealaccent!10,
+        rounded corners=4pt,
+        line width=1.0pt,
+        minimum width=3.55cm,
+        minimum height=1.55cm,
+        align=center,
+        inner sep=5pt
+    },
+    optbox/.style={
+        draw=amberline,
+        fill=warmbg,
+        rounded corners=4pt,
+        line width=1.0pt,
+        minimum width=3.55cm,
+        minimum height=1.55cm,
+        align=center,
+        inner sep=5pt
+    },
+    metric/.style={
+        draw=rulegray,
+        fill=white,
+        rounded corners=3pt,
+        line width=0.7pt,
+        align=center,
+        font=\scriptsize,
+        inner sep=4pt,
+        minimum width=3.85cm
+    }
+]
+
+% Banner header
+\node[font=\large\bfseries, text=navy] at (6.0, 2.55) {Differentiable Optimal Experimental Design for Subsurface Transmission Muography (\texttt{DiffMuOED})};
+\node[font=\footnotesize, text=slate] at (6.0, 2.02) {End-to-end smooth forward transport, 3D Gaussian random field conditioning, and single-pass reverse-chain L-BFGS-B optimization};
+
+% Row 1: Forward & Statistical Pipeline (4 stages left to right)
+\node[stage]  (s1) at (0.0,  0.55) {\textbf{1. Smooth Geometry}\\[2pt]{\scriptsize Analytic chords \& $C^2$ DEM}\\{\scriptsize Implicit-function $\partial t^*/\partial\mathbf{o}$}};
+\node[stage]  (s2) at (4.0,  0.55) {\textbf{2. Spline Transport}\\[2pt]{\scriptsize 96-node GL flux ($<10^{-13}$)}\\{\scriptsize Groom $\mathrm{CaCO}_3$ $C^2$ splines}};
+\node[stage]  (s3) at (8.0,  0.55) {\textbf{3. Tilted Acceptance}\\[2pt]{\scriptsize Exact Jacobian $\Omega_{\mathrm{exact}}$}\\{\scriptsize Softplus two-plane overlap}};
+\node[accent] (s4) at (12.0, 0.55) {\textbf{4. GRF Schur + GLRT}\\[2pt]{\scriptsize 48-node double GL ($<10^{-14}$)}\\{\scriptsize 2D GLRT \& Vitells--Gross}};
+
+\draw[->, very thick, navy] (s1.east) -- (s2.west);
+\draw[->, very thick, navy] (s2.east) -- (s3.west);
+\draw[->, very thick, navy] (s3.east) -- (s4.west);
+
+% Row 2: Optimization Feedback Loop
+\node[optbox] (opt) at (6.0, -1.75) {\textbf{5. Bounded L-BFGS-B Design Optimizer}\\[2pt]{\scriptsize Single-pass analytic reverse-chain $\nabla_{\boldsymbol{\Theta}} J$ ($\mathcal{O}(K N_{\mathrm{pix}} N_{\mathrm{void}})$)}\\{\scriptsize Optimizes positions $(x_k,y_k)$, tilts $(\beta_{x,k},\beta_{y,k})$, and spacing $H_k$}};
+
+\draw[->, very thick, amberline, dashed] (s4.south) |- (opt.east);
+\draw[->, very thick, amberline, dashed] (opt.west) -| (s1.south);
+
+\node[font=\scriptsize, text=amberline, align=center] at (11.45, -2.35) {Exact $\nabla_{\boldsymbol{\Theta}} J$\\($10\times$--$25\times$ faster than central FD)};
+\node[font=\scriptsize, text=amberline, align=center] at (0.60, -2.35) {Updated multi-station\\pose vector $\boldsymbol{\Theta}$};
+
+% Bottom Row: Verified Computational & Empirical Benchmarks
+\node[metric] at (1.5, -3.70) {\textbf{\color{navy}Numerical Rigor}\\Flux \& GRF quad.\ $<10^{-13}$\\Analytic vs.\ FD grad.\ $<10^{-5}$};
+\node[metric] at (6.0, -3.70) {\textbf{\color{tealaccent}Optimizer Ablation}\\$3\times$--$10\times$ fewer evals vs.\ NM/Powell\\Dual pyramid $0.79\,$d, karst $11.7\,$d};
+\node[metric] at (10.5, -3.70) {\textbf{\color{amberline}Empirical Plausibility}\\Temperino, Mt.\ Echia, Khufu NFC\\Timescales matched within $2\%$--$18\%$};
+
+\end{tikzpicture}
+\end{document}

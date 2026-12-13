@@ -1,0 +1,261 @@
+{
+  "flux_quadrature_convergence": [
+    {
+      "n_nodes": 12,
+      "flux": 0.37403142921922466,
+      "rel_err": 5.0641404712960304e-08,
+      "E_min_GeV": 61.80344484037699,
+      "X_void_g_cm2": 26378.751905596946
+    },
+    {
+      "n_nodes": 24,
+      "flux": 0.37403144816070616,
+      "rel_err": 9.498435749910734e-15,
+      "E_min_GeV": 61.80344484037699,
+      "X_void_g_cm2": 26378.751905596946
+    },
+    {
+      "n_nodes": 48,
+      "flux": 0.37403144816071565,
+      "rel_err": 3.487706876920347e-14,
+      "E_min_GeV": 61.80344484037699,
+      "X_void_g_cm2": 26378.751905596946
+    },
+    {
+      "n_nodes": 96,
+      "flux": 0.3740314481606918,
+      "rel_err": 2.8940546425509266e-14,
+      "E_min_GeV": 61.80344484037699,
+      "X_void_g_cm2": 26378.751905596946
+    },
+    {
+      "n_nodes": 192,
+      "flux": 0.3740314481607372,
+      "rel_err": 9.24613355030373e-14,
+      "E_min_GeV": 61.80344484037699,
+      "X_void_g_cm2": 26378.751905596946
+    },
+    {
+      "n_nodes": 384,
+      "flux": 0.3740314481606576,
+      "rel_err": 1.2036299051840007e-13,
+      "E_min_GeV": 61.80344484037699,
+      "X_void_g_cm2": 26378.751905596946
+    }
+  ],
+  "grf_quadrature_convergence": [
+    {
+      "n_gl": 12,
+      "max_rel_C_X_err": 0.01234023463742832,
+      "single_view_pct": 1.2520919215592692,
+      "dual_view_pct": 0.9104435026998148
+    },
+    {
+      "n_gl": 24,
+      "max_rel_C_X_err": 7.509770408887632e-08,
+      "single_view_pct": 1.2483846313892244,
+      "dual_view_pct": 0.9066707646573804
+    },
+    {
+      "n_gl": 48,
+      "max_rel_C_X_err": 6.84136740136312e-15,
+      "single_view_pct": 1.2483846279862516,
+      "dual_view_pct": 0.9066707628022669
+    },
+    {
+      "n_gl": 96,
+      "max_rel_C_X_err": 0.0,
+      "single_view_pct": 1.248384627986256,
+      "dual_view_pct": 0.9066707628022714
+    }
+  ],
+  "calibration_layout_sensitivity": [
+    {
+      "n_cal_rays_per_view": 8,
+      "ring_angles_deg": [
+        12.0
+      ],
+      "single_view_pct": 1.2491097076914208,
+      "dual_view_pct": 0.9207845247307139,
+      "parallax_factor": 1.3565711348773226
+    },
+    {
+      "n_cal_rays_per_view": 16,
+      "ring_angles_deg": [
+        12.0,
+        22.0
+      ],
+      "single_view_pct": 1.2483846279862516,
+      "dual_view_pct": 0.9066707628022669,
+      "parallax_factor": 1.3768885897763399
+    },
+    {
+      "n_cal_rays_per_view": 24,
+      "ring_angles_deg": [
+        12.0,
+        17.0,
+        22.0
+      ],
+      "single_view_pct": 1.241280109089947,
+      "dual_view_pct": 0.8918416269816185,
+      "parallax_factor": 1.391816743619583
+    },
+    {
+      "n_cal_rays_per_view": 32,
+      "ring_angles_deg": [
+        12.0,
+        16.0,
+        20.0,
+        24.0
+      ],
+      "single_view_pct": 1.2394813826276785,
+      "dual_view_pct": 0.8887031617635557,
+      "parallax_factor": 1.3947079699458178
+    }
+  ],
+  "cost_scaling": [
+    {
+      "scenario": "pyramid_1station",
+      "K_stations": 1,
+      "N_params": 5,
+      "N_pix": 441,
+      "N_voids": 5,
+      "n_iterations": 32,
+      "n_func_grad_evals": 38,
+      "time_per_iter_s": 0.06446240887453314,
+      "total_time_s": 2.0627970839850605,
+      "peak_memory_MB": 0.26281261444091797,
+      "single_analytic_grad_s": 0.009276835998753086,
+      "single_central_fd_grad_s": 0.09370225801831111,
+      "fd_to_analytic_speedup": 10.100669886899562,
+      "final_J_days": 2.74038930147456
+    },
+    {
+      "scenario": "pyramid_2station",
+      "K_stations": 2,
+      "N_params": 10,
+      "N_pix": 441,
+      "N_voids": 5,
+      "n_iterations": 44,
+      "n_func_grad_evals": 59,
+      "time_per_iter_s": 0.09641292515880195,
+      "total_time_s": 4.242168706987286,
+      "peak_memory_MB": 0.37613391876220703,
+      "single_analytic_grad_s": 0.014058684796327724,
+      "single_central_fd_grad_s": 0.35684270301135257,
+      "fd_to_analytic_speedup": 25.3823674249076,
+      "final_J_days": 0.790490534174202
+    },
+    {
+      "scenario": "karst_2station",
+      "K_stations": 2,
+      "N_params": 10,
+      "N_pix": 625,
+      "N_voids": 3,
+      "n_iterations": 35,
+      "n_func_grad_evals": 63,
+      "time_per_iter_s": 0.4572681033717734,
+      "total_time_s": 16.00438361801207,
+      "peak_memory_MB": 7.606483459472656,
+      "single_analytic_grad_s": 0.1258971450054863,
+      "single_central_fd_grad_s": 2.8181137579958886,
+      "fd_to_analytic_speedup": 22.384254685625173,
+      "final_J_days": 34.435338276886995
+    }
+  ],
+  "optimizer_ablation": {
+    "pyramid_1station": {
+      "target_threshold_days": 3.0,
+      "L-BFGS-B": {
+        "final_J_days": 2.74038930147456,
+        "total_evals": 38,
+        "n_iterations": 32,
+        "total_time_s": 2.0627970839850605,
+        "iters_to_target": 21,
+        "evals_to_target": 26
+      },
+      "Nelder-Mead": {
+        "method": "Nelder-Mead",
+        "final_J_days": 1.863979439452524,
+        "total_evals": 339,
+        "total_time_s": 3.4453629560011905,
+        "evals_to_target": 25,
+        "n_iterations": 202
+      },
+      "Powell": {
+        "method": "Powell",
+        "final_J_days": 1.9006094243658076,
+        "total_evals": 600,
+        "total_time_s": 5.327528292982606,
+        "evals_to_target": 60,
+        "n_iterations": 4
+      }
+    },
+    "pyramid_2station": {
+      "target_threshold_days": 1.0,
+      "L-BFGS-B": {
+        "final_J_days": 0.790490534174202,
+        "total_evals": 59,
+        "n_iterations": 44,
+        "total_time_s": 4.242168706987286,
+        "iters_to_target": 12,
+        "evals_to_target": 16
+      },
+      "Nelder-Mead": {
+        "method": "Nelder-Mead",
+        "final_J_days": 0.9765456012726913,
+        "total_evals": 600,
+        "total_time_s": 9.8542945329973,
+        "evals_to_target": 485,
+        "n_iterations": 434
+      },
+      "Powell": {
+        "method": "Powell",
+        "final_J_days": 0.7728774140211053,
+        "total_evals": 600,
+        "total_time_s": 10.43608896600199,
+        "evals_to_target": 128,
+        "n_iterations": 3
+      }
+    },
+    "karst_2station": {
+      "target_threshold_days": 40.0,
+      "L-BFGS-B": {
+        "final_J_days": 34.435338276886995,
+        "total_evals": 63,
+        "n_iterations": 35,
+        "total_time_s": 16.00438361801207,
+        "iters_to_target": 24,
+        "evals_to_target": 47
+      },
+      "Nelder-Mead": {
+        "method": "Nelder-Mead",
+        "final_J_days": 9.37697408399745,
+        "total_evals": 300,
+        "total_time_s": 40.18564849998802,
+        "evals_to_target": 59,
+        "n_iterations": 204
+      },
+      "Powell": {
+        "method": "Powell",
+        "final_J_days": 12.70264817787965,
+        "total_evals": 300,
+        "total_time_s": 40.926824060996296,
+        "evals_to_target": 48,
+        "n_iterations": 1
+      }
+    }
+  },
+  "multistart_lbfgsb_3starts": {
+    "pyramid_1station": {
+      "best_J_days": 1.8465,
+      "total_evals": 136,
+      "total_time_s": 1.71
+    },
+    "karst_2station": {
+      "best_J_days": 11.6694,
+      "total_evals": 152,
+      "total_time_s": 22.6
+    }
+  }
+}
