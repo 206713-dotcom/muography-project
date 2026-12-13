@@ -219,7 +219,30 @@ Once we added exact tangent-plane solid angles, true calcium carbonate ($\mathrm
 
 Several respected open-source simulation tools already serve the muography community. \textbf{PUMAS} and \textbf{MUTE} provide high-precision Monte Carlo muon transport through deep rock, while \textbf{MUYSC} offers an end-to-end forward simulator and 3D reconstruction toolbox. Those frameworks act like one-way flight recorders: a scientist chooses a detector spot by hand, and the program reports what counts will arrive. Meanwhile, \textbf{TomOpt} pioneered machine-learning gradient optimization for muon detectors, but strictly for \textit{scattering} tomography of cargo portals and steel ladles over a few meters—not large-scale mountain or monument transmission surveys.
 
-\texttt{DiffMuOED} brings end-to-end differentiable optimization to geological transmission muography. By making ray–terrain intersections, limestone stopping-power splines, and tilted two-plane acceptance smoothly differentiable, its built-in optimizer automatically slides multiple stations around rugged hills, adjusts pitch and roll tilt angles, and tunes panel spacing to minimize global discovery time—even when the exact cave location is unknown beforehand. Rather than staring at one noisy pixel at a time, \texttt{DiffMuOED} scores the entire circular shadow of a candidate cavity at once using a \textbf{2D spatial matched-filter GLRT}, paired with a calibrated random-field false-alarm threshold ($6.24\sigma$ locally to achieve true $5\sigma$ global certainty across the whole sky view).
+\texttt{DiffMuOED} brings end-to-end differentiable optimization to geological transmission muography. By making ray–terrain intersections, limestone stopping-power splines, and tilted two-plane acceptance smoothly differentiable, its built-in optimizer automatically slides multiple stations around rugged hills, adjusts pitch and roll tilt angles, and tunes panel spacing to minimize global discovery time—even when the exact cave location is unknown beforehand. Rather than staring at one noisy pixel at a time, \texttt{DiffMuOED} scores the entire circular shadow of a candidate cavity at once using a \textbf{2D spatial matched-filter GLRT}, paired with a calibrated random-field false-alarm threshold ($6.24\sigma$ locally to achieve true $5\sigma$ global certainty across the whole sky view; Table~\ref{tab:frameworks}).
+
+\begin{table}[htbp]
+  \centering
+  \footnotesize
+  \caption{How \texttt{DiffMuOED} compares with established open-source muography software frameworks.}
+  \label{tab:frameworks}
+  \begin{tabularx}{\textwidth}{@{} >{\raggedright\arraybackslash}p{2.3cm} >{\raggedright\arraybackslash}p{2.4cm} >{\raggedright\arraybackslash}p{2.3cm} >{\raggedright\arraybackslash}p{2.2cm} X @{}}
+    \toprule
+    \textbf{Framework} & \textbf{Primary Role} & \textbf{Muography Regime} & \textbf{Auto-Optimizes Setup?} & \textbf{Core Capabilities and Complementary Scope} \\
+    \midrule
+    \textbf{PUMAS} (Niess, 2022) & Backward Monte Carlo transport & Transmission (arbitrary depth) & No & High-precision C99 muon transport for radiative straggling and scattering; does not optimize survey placement. \\
+    \addlinespace[3pt]
+    \textbf{MUTE} (Woodley et al., 2024) & Deep underground flux modeling & Deep transmission ($0.5\text{--}14$\,km.w.e.) & No & Couples air-shower and rock transfer tensors with hadronic and rock uncertainties; no site-planning optimizer. \\
+    \addlinespace[3pt]
+    \textbf{MUYSC} (Pe\~na-Rodr\'iguez et al., 2024) & Forward simulator and 3D ART & Geological transmission & No (manual layout) & Python ray tracing, Groom tables, and 3D reconstruction; omits 3D GRF ceilings, global trials, and gradient OED. \\
+    \addlinespace[3pt]
+    \textbf{TomOpt} (Strong et al., 2024) & Differentiable detector design & \textbf{Scattering} tomography & Yes (PyTorch) & Optimizes cargo and industrial scattering trackers; not built for large-scale mountain transmission surveys. \\
+    \addlinespace[3pt]
+    \rowcolor{tintbg}
+    \textbf{\texttt{DiffMuOED}} (this work) & \textbf{Differentiable survey planner} & \textbf{Geological transmission} & \textbf{Yes (exact L-BFGS-B)} & Optimizes multi-station locations, tilts, and panel spacing under 3D GRF noise, 2D GLRT, global trials, and tropical karst systematics. \\
+    \bottomrule
+  \end{tabularx}
+\end{table}
 
 \begin{featurebox}{By the Numbers: Pyramid Benchmark Transformation}
 \centering
@@ -257,9 +280,11 @@ You do not need a supercomputer or a particle-physics background to design reali
 
 \subsection*{Step 1. Install and Verify the Package}
 
-Open a terminal inside the repository root directory, install \texttt{DiffMuOED} in editable mode, and execute the built-in \texttt{pytest} verification suite to confirm all physics, quadrature, and gradient checks pass on your system.
+Clone the open-source repository (\url{https://github.com/Evan-Lim/DiffMuOED}), install \texttt{DiffMuOED} in editable mode, and execute the built-in \texttt{pytest} verification suite to confirm all physics, quadrature, and gradient checks pass on your system.
 
 \begin{lstlisting}[language=bash]
+git clone https://github.com/Evan-Lim/DiffMuOED.git
+cd DiffMuOED
 pip install -e ".[dev]"
 PYTHONPATH=. pytest -v
 \end{lstlisting}

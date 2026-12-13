@@ -18,6 +18,8 @@
 ## Quick Start
 
 ```bash
+git clone https://github.com/Evan-Lim/DiffMuOED.git
+cd DiffMuOED
 pip install -e ".[dev]"
 PYTHONPATH=. pytest -v
 ```

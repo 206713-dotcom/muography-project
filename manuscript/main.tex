@@ -96,7 +96,31 @@ Despite these forward-modeling advances, survey planning before deployment still
 
 Furthermore, nearly all published cavity-imaging campaigns operate at mid-latitude temperate or arid sites where vertical geomagnetic cutoff rigidities lie between $2$ and $11$~GV. Equatorial karst regions such as Peninsular Malaysia combine steep tower topography, intense monsoon groundwater recharge, and high geomagnetic cutoff rigidities around $15.5$ to $17.2$~GV \parencite{smart2005,sato2016}. Because high cutoff rigidities deflect primary cosmic rays below roughly $16$~GV without affecting multi-hundred-gigaelectronvolt muons traversing deep limestone, normalizing underground transmission against low-energy open-sky runs predicted by mid-latitude parametrizations introduces a previously unquantified equatorial calibration trap.
 
-This work resolves these methodological gaps by unifying physics-validated forward modeling, spatially correlated discovery theory, and gradient-based survey optimization inside the open-source Python framework \texttt{DiffMuOED}, constructed using NumPy \parencite{harris2020numpy} and SciPy \parencite{virtanen2020scipy}. We first establish a canonical pyramid reference benchmark spanning exact ray--surface chords, high-order flux quadrature, calcium carbonate stopping power \parencite{groom2001}, radiative straggling regime limits, Highland multiple Coulomb scattering \parencite{highland1975,lynch1991}, exact tangent-plane solid angles, and tilted two-plane hodoscope acceptance \parencite{baccani2018mima}. We then derive the asymptotic systematic discovery ceiling under Poisson profile-likelihood inference \parencite{cousins2008,cowan2011}, introduce a binning-invariant two-dimensional spatial matched-filter generalized likelihood ratio test calibrated via Vitells--Gross random-field theory \parencite{gross2010,vitells2011}, and analyze the three-dimensional Gaussian random field correlation resonance mitigated by multi-view parallax and Tarantola joint microgravimetry \parencite{tarantola2005,barnoud2019,cosburn2019}. Finally, we formulate differentiable optimal experimental design over unknown cavity search volumes, verify empirical exposure scales against three published field campaigns, and evaluate tropical karst systematics on a smooth Batu Caves proxy massif informed by Malaysian fracture and digital elevation studies \parencite{zabidi2011,elmahdy2011,hawker2022fabdem,sibaruddin2026}.
+This work resolves these methodological gaps by unifying physics-validated forward modeling, spatially correlated discovery theory, and gradient-based survey optimization inside the open-source Python framework \texttt{DiffMuOED} (Table~\ref{tab:frameworks}), constructed using NumPy \parencite{harris2020numpy} and SciPy \parencite{virtanen2020scipy}. We first establish a canonical pyramid reference benchmark spanning exact ray--surface chords, high-order flux quadrature, calcium carbonate stopping power \parencite{groom2001}, radiative straggling regime limits, Highland multiple Coulomb scattering \parencite{highland1975,lynch1991}, exact tangent-plane solid angles, and tilted two-plane hodoscope acceptance \parencite{baccani2018mima}. We then derive the asymptotic systematic discovery ceiling under Poisson profile-likelihood inference \parencite{cousins2008,cowan2011}, introduce a binning-invariant two-dimensional spatial matched-filter generalized likelihood ratio test calibrated via Vitells--Gross random-field theory \parencite{gross2010,vitells2011}, and analyze the three-dimensional Gaussian random field correlation resonance mitigated by multi-view parallax and Tarantola joint microgravimetry \parencite{tarantola2005,barnoud2019,cosburn2019}. Finally, we formulate differentiable optimal experimental design over unknown cavity search volumes, verify empirical exposure scales against three published field campaigns, and evaluate tropical karst systematics on a smooth Batu Caves proxy massif informed by Malaysian fracture and digital elevation studies \parencite{zabidi2011,elmahdy2011,hawker2022fabdem,sibaruddin2026}.
+
+\begin{table}[t]
+\centering
+\caption{Architectural comparison between \texttt{DiffMuOED} and established open-source muography simulation and optimization frameworks.}
+\label{tab:frameworks}
+\footnotesize
+\setlength{\tabcolsep}{4pt}
+\begin{tabularx}{\textwidth}{@{} >{\raggedright\arraybackslash}p{2.6cm} >{\raggedright\arraybackslash}p{2.3cm} >{\raggedright\arraybackslash}p{2.4cm} >{\raggedright\arraybackslash}p{2.1cm} X @{}}
+\toprule
+Framework & Muography Regime & Transport Core & Differentiable OED & Scope and Complementary Capabilities \\
+\midrule
+PUMAS \parencite{niess2022pumas} & Transmission (arbitrary depth) & C99 backward Monte Carlo & No & Full stochastic radiative straggling and multiple scattering through arbitrary geometries without survey optimization \\
+\addlinespace[3pt]
+MUTE \parencite{woodley2024mute} & Deep transmission ($0.5$--$14$~km.w.e.) & MCEq showers and PROPOSAL tensors & No & Deep underground flux intensities with hadronic, seasonal, and Sternheimer uncertainty envelopes \\
+\addlinespace[3pt]
+MUYSC \parencite{pena2024muysc} & Geological transmission & DEM ray tracing and Groom tables & No & End-to-end Python forward radiography and 3D ART inversion without correlated GRF ceilings or gradient OED \\
+\addlinespace[3pt]
+TomOpt \parencite{strong2024tomopt} & Scattering tomography & Differentiable scattering model & Yes (PyTorch) & End-to-end gradient design of detector geometry and cost for cargo and industrial scattering volumes \\
+\addlinespace[3pt]
+\rowcolor{tintbg}
+\texttt{DiffMuOED} (this work) & Geological transmission & Analytic/$C^2$ DEM and $\mathrm{CaCO}_3$ splines & Yes (exact L-BFGS-B) & Multi-station pose and spacing OED over unknown void priors with 3D GRF Schur ceilings, 2D GLRT, Vitells--Gross trials, and equatorial karst systematics \\
+\bottomrule
+\end{tabularx}
+\end{table}
 
 \section{Physics-Validated Forward and Detector Model}
 \label{sec:forward}
@@ -389,7 +413,7 @@ We thank Kim Siang Khaw and the Muon Physics Group at the Tsung-Dao Lee Institut
 \section*{Data and Code Availability}
 \label{sec:code}
 
-The \texttt{diffmuoed} Python package, automated \texttt{pytest} verification suite, reproducible pipeline script (\texttt{scripts/run\_all\_analyses.py}), computed JSON summaries, and PGFPlots data tables are maintained in the project repository (\url{https://github.com/Evan-Lim/muography-project}) under an MIT license.
+The \texttt{diffmuoed} Python package, automated \texttt{pytest} verification suite, reproducible pipeline script (\texttt{scripts/run\_all\_analyses.py}), computed JSON summaries, and PGFPlots data tables are maintained in the project repository (\url{https://github.com/Evan-Lim/DiffMuOED}) under an MIT license.
 
 \printbibliography
 

@@ -18,5 +18,8 @@ dependencies = [
 [project.optional-dependencies]
 dev = ["pytest>=7.0"]
 
+[project.urls]
+Repository = "https://github.com/Evan-Lim/DiffMuOED"
+
 [tool.setuptools.packages.find]
 include = ["diffmuoed*"]
