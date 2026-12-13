@@ -1,0 +1,40 @@
+\begin{figure}[t]
+\centering
+\begin{tikzpicture}
+\begin{axis}[
+    xbar,
+    width=0.76\textwidth,
+    height=5.8cm,
+    xmode=log,
+    xmin=0.8,
+    xmax=360,
+    bar width=9.5pt,
+    y dir=reverse,
+    ytick={1,2,3,4,5,6,7},
+    yticklabels={
+        Idealized point model,
+        Exact solid angle,
+        Groom $\mathrm{CaCO}_3$ stopping,
+        Poisson Asimov PLR,
+        Horizontal hodoscope,
+        Tilted hodoscope,
+        Tilted 2D matched GLRT
+    },
+    yticklabel style={font=\footnotesize},
+    xticklabel style={font=\footnotesize},
+    xlabel={Expected $5\sigma$ statistical exposure time $T_{5\sigma}$ (days)},
+    xlabel style={font=\small},
+    xmajorgrids=true,
+    grid style={dashed, gray!35},
+    point meta=explicit,
+    nodes near coords={\pgfmathprintnumber[fixed, zerofill, precision=2]{\pgfplotspointmeta}\,d},
+    nodes near coords align={horizontal},
+    every node near coord/.append style={font=\scriptsize, anchor=west, xshift=2pt},
+    enlarge y limits=0.12,
+]
+\addplot[draw=navy, fill=navy!28] table[x=T5_days, y=idx, meta=T5_days] {data/realism_ladder.dat};
+\end{axis}
+\end{tikzpicture}
+\caption{Cumulative progression of the baseline $5\sigma$ statistical exposure estimate for the 230~m limestone pyramid benchmark. Replacing an idealized point-detector constant-stopping-power model (15.40~days) sequentially with exact tangent-plane solid angle, Groom calcium carbonate stopping power, exact Poisson profile likelihood, and a horizontal two-plane hodoscope with 15\% soft background lengthens single-pixel exposure nearly fivefold to 76.52~days. Aiming the hodoscope toward the chamber and replacing single-pixel counting with the 2D spatial matched-filter generalized likelihood ratio test restores statistical feasibility to 1.33~days prior to accounting for spatially correlated rock systematics.}
+\label{fig:realism_ladder}
+\end{figure}

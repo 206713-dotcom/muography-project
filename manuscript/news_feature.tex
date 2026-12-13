@@ -1,0 +1,374 @@
+\documentclass[11pt, a4paper]{article}
+
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{amsmath}
+\usepackage{amsthm}
+\usepackage{newtxtext}
+\usepackage{newtxmath}
+\usepackage{microtype}
+
+\usepackage[a4paper, margin=2.3cm, headheight=24pt, headsep=12pt, footskip=24pt]{geometry}
+\usepackage{setspace}
+\setstretch{1.12}
+\usepackage{parskip}
+\usepackage[section]{placeins}
+\usepackage{needspace}
+\usepackage{fancyhdr}
+
+\usepackage[table]{xcolor}
+\definecolor{navy}{HTML}{1B365D}
+\definecolor{tealaccent}{HTML}{1F6F78}
+\definecolor{slate}{HTML}{4A5568}
+\definecolor{tintbg}{HTML}{F4F7FB}
+\definecolor{rulegray}{HTML}{CBD5E1}
+\definecolor{warmbg}{HTML}{FBF5E6}
+\definecolor{amberline}{HTML}{B45309}
+
+\usepackage{booktabs}
+\usepackage{tabularx}
+\usepackage{array}
+\usepackage{graphicx}
+\usepackage{caption}
+\usepackage[most]{tcolorbox}
+\usepackage{enumitem}
+\usepackage{tikz}
+\usepackage{listings}
+\usepackage[colorlinks=true, linkcolor=navy, citecolor=tealaccent, urlcolor=navy]{hyperref}
+
+\usetikzlibrary{arrows.meta, shapes.geometric, positioning}
+
+\captionsetup{
+  font={small},
+  labelfont={bf, color=navy},
+  labelsep=period,
+  skip=6pt
+}
+
+\pagestyle{fancy}
+\fancyhf{}
+\renewcommand{\headrulewidth}{0.4pt}
+\renewcommand{\headrule}{\hbox to\headwidth{\color{rulegray}\leaders\hrule height \headrulewidth\hfill}}
+\fancyhead[L]{\small\color{slate}\textit{Seeing Inside Pyramids and Tropical Caves with DiffMuOED}}
+\fancyhead[R]{\small\color{slate}\thepage}
+\fancypagestyle{plain}{
+  \fancyhf{}
+  \renewcommand{\headrulewidth}{0pt}
+  \fancyfoot[C]{\small\color{slate}\thepage}
+}
+
+\newtcolorbox{featurebox}[1]{
+  breakable,
+  colback=tintbg,
+  colframe=navy,
+  coltitle=white,
+  fonttitle=\bfseries\small,
+  title=#1,
+  boxrule=0.7pt,
+  arc=2pt,
+  left=8pt,
+  right=8pt,
+  top=6pt,
+  bottom=6pt
+}
+
+\newtcolorbox{glossarybox}[1]{
+  breakable,
+  colback=warmbg,
+  colframe=tealaccent,
+  coltitle=white,
+  fonttitle=\bfseries\small,
+  title=#1,
+  boxrule=0.7pt,
+  arc=2pt,
+  left=8pt,
+  right=8pt,
+  top=6pt,
+  bottom=6pt
+}
+
+\lstset{
+  language=Python,
+  backgroundcolor=\color{tintbg},
+  frame=single,
+  rulecolor=\color{rulegray},
+  basicstyle=\ttfamily\small,
+  keywordstyle=\color{navy}\bfseries,
+  commentstyle=\color{slate}\itshape,
+  stringstyle=\color{tealaccent},
+  breaklines=true,
+  breakatwhitespace=true,
+  showstringspaces=false,
+  aboveskip=6pt,
+  belowskip=6pt,
+  xleftmargin=6pt,
+  xrightmargin=6pt,
+  framexleftmargin=4pt,
+  framexrightmargin=4pt
+}
+
+\title{\vspace{-0.4cm}\Large\bfseries\color{navy} Seeing Inside Pyramids and Tropical Caves Before Packing a Single Detector: A Plain-Language Guide to \texttt{DiffMuOED}}
+
+\author{
+  Evan Lim Hong Yan\\
+  University of Malaya, Kuala Lumpur, Malaysia
+  \and
+  Junyi Chai\\
+  Garden International School, Kuala Lumpur, Malaysia
+  \and
+  Samantha Chan Teng Wei\\
+  Sunway College, Kuala Lumpur, Malaysia
+}
+
+\date{December 2026}
+
+\begin{document}
+
+\maketitle
+\thispagestyle{plain}
+
+\begin{abstract}
+\noindent Every minute, thousands of harmless subatomic particles called cosmic-ray muons rain silently through solid rock, acting like a giant natural X-ray machine capable of revealing hidden chambers inside ancient monuments and dangerous sinkholes beneath tropical limestone cliffs. Planning real underground surveys, however, remains surprisingly difficult because simplified textbook calculations underestimate real exposure times nearly fivefold and leave geologists guessing where to position sensors. This feature article explains in everyday language what our open-source Python framework \texttt{DiffMuOED} achieves, why its tropical karst findings matter for Peninsular Malaysia and equatorial regions worldwide, and how beginners can install and run survey optimizations on a standard laptop in four steps.
+\end{abstract}
+
+\vspace{4pt}
+\noindent\textbf{Acknowledgements.} Advisory guidance from Kim Siang Khaw and the Muon Physics Group at the Tsung-Dao Lee Institute, Shanghai Jiao Tong University.
+
+\section{Nature's Harmless Deep-Rock X-Ray Machine}
+
+Imagine trying to take an X-ray of an entire limestone mountain or an ancient stone pyramid without drilling a hole or touching a single brick. Believe it or not, nature already supplies the beam. Every second, high-energy cosmic rays from distant stars strike Earth's upper atmosphere and trigger showers of subatomic particles called \textbf{muons}. Roughly 10,000 muons pass invisibly through every square meter of Earth's surface each minute, traveling harmlessly through people, buildings, and hundreds of meters of solid stone.
+
+Just as medical X-rays glide easily through soft tissue but stop in dense bone, cosmic muons sail effortlessly through open air inside a hidden tunnel or cave while thick rock gradually absorbs them. By placing a particle tracker beside a monument or hillslope and counting how many muons arrive from each angle, scientists can spot bright ``muon shadows'' cast by empty chambers hidden inside. Known as \textbf{cosmic-ray transmission muography}, this non-invasive method has uncovered landmark structures including the Big Void and North Face Corridor inside Egypt's Great Pyramid of Giza, ancient chambers beneath Mt.\ Echia in Naples, mining cavities inside Italy's Temperino Mine, and fractured karst zones in Hungary's Buda Hills.
+
+Yet before hauling delicate particle detectors into a jungle, mine, or archaeological site, field teams face two daunting practical questions. Where should the detectors stand, and how many weeks must they wait to claim a trustworthy discovery? Until now, teams have relied largely on simplified hand estimates or manual computer grid sweeps. \texttt{DiffMuOED} was built to replace that guesswork with a realistic, physics-grounded autopilot.
+
+\section{Why Textbook Estimates Underestimate Real Surveys}
+
+Simplified feasibility estimates in muography commonly treat a detector as a tiny point sensor with 100 percent efficiency, assume rock slows muons at a constant rate regardless of energy, and evaluate a single bright pixel with basic textbook statistics. On a canonical 230-meter limestone pyramid enclosing a 10-meter hidden chamber—inspired by historical pyramid surveys—that idealized point-detector model predicts a $5\sigma$ detection in just \textbf{15.40 days}.
+
+Real hardware behaves very differently. Imagine trying to trace the angle of falling raindrops by holding up two parallel window frames half a meter apart, rather than catching drops in an open bucket. A real directional muon tracker (called a \textbf{hodoscope}, such as the compact $50 \times 50 \times 50\text{ cm}^3$ MIMA detector used at Temperino Mine) only records a muon when it punches through both stacked sensor layers so electronics can reconstruct its straight-line path. Lay that tracker flat on horizontal ground to look sideways at a chamber 30 degrees up a pyramid slope, and two geometric losses strike at once. The flat panel appears foreshortened at an angle, and slanted rays entering the top frame miss the bottom frame completely (Figure~\ref{fig:news_diagram}).
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[>=Latex, font=\footnotesize]
+% Panel (a)
+\begin{scope}[shift={(-4.0, 0)}]
+\node[font=\small\bfseries, color=navy] at (0, 2.75) {(a) How Cosmic Muons Image Hidden Chambers};
+
+% Sky & cosmic shower
+\draw[amberline, very thick, ->] (-2.5, 2.25) -- (-1.5, 1.75);
+\node[amberline, font=\scriptsize, anchor=east] at (-2.55, 2.25) {Cosmic ray};
+\fill[amberline] (-1.5, 1.75) circle (2.2pt);
+\node[slate, font=\scriptsize, anchor=south west] at (-1.4, 1.75) {Air shower creates muons};
+
+% Rock massif polygon
+\fill[slate!14, draw=slate!75, thick] (-3.0, -1.6) -- (-0.4, 1.25) -- (0.3, 1.25) -- (2.8, -1.6) -- cycle;
+\node[slate!85!black, font=\scriptsize] at (-1.85, -0.98) {Dense rock};
+
+% Hidden cave void centered on bright teal ray
+\fill[warmbg, draw=amberline, very thick] (-0.05, -0.35) ellipse (0.68 and 0.44);
+
+% Solid-rock rays vs void ray
+\draw[slate!65, thick, dashed, ->] (-1.5, 1.75) -- (-1.00, -1.45);
+\draw[tealaccent, very thick, ->] (-1.5, 1.75) -- (0.88, -1.40);
+\draw[slate!65, thick, dashed, ->] (-1.5, 1.75) -- (2.20, -1.45);
+\node[amberline, fill=warmbg, inner sep=1.5pt, rounded corners=1pt, font=\scriptsize\bfseries] at (-0.05, -0.35) {Void};
+
+% Detector box under bright void ray
+\draw[fill=navy, draw=navy] (0.63, -1.60) rectangle (1.13, -1.42);
+\node[navy, font=\scriptsize\bfseries, anchor=west] at (1.20, -1.50) {Tracker};
+\node[tealaccent, font=\scriptsize, align=center] at (0.65, -2.05) {Fewer stones crossed = brighter signal};
+\end{scope}
+
+% Divider line
+\draw[rulegray, thick] (0.15, -2.2) -- (0.15, 2.85);
+
+% Panel (b)
+\begin{scope}[shift={(4.15, 0)}]
+\node[font=\small\bfseries, color=navy] at (0, 2.75) {(b) The ``Two Window Frames'' Tilting Effect};
+
+% Top sub-diagram: Flat detector
+\node[slate!90!black, font=\scriptsize\bfseries, anchor=west] at (-3.3, 1.95) {Flat detector (horizontal)};
+\draw[navy, ultra thick] (-2.6, 1.40) -- (-0.5, 1.40);
+\draw[navy, ultra thick] (-2.6, 0.75) -- (-0.5, 0.75);
+\draw[fill=amberline!20, draw=none] (-2.6, 0.75) -- (-1.45, 0.75) -- (-0.5, 1.40) -- (-1.65, 1.40) -- cycle;
+\draw[amberline, thick, ->] (-0.15, 1.65) -- (-1.45, 0.75);
+\draw[slate!55, thick, dashed, ->] (0.30, 1.65) -- (-0.5, 1.10);
+\node[amberline, font=\scriptsize, align=left, anchor=west] at (0.38, 1.18) {Angled rays miss bottom\\[-1pt]frame (\textbf{76.5 days}, 1 pixel)};
+
+% Bottom sub-diagram: Tilted + Matched filter
+\node[tealaccent, font=\scriptsize\bfseries, anchor=west] at (-3.3, 0.08) {Tilted tracker + whole-shadow scan};
+\begin{scope}[shift={(-1.55, -1.28)}, rotate=-28]
+\draw[navy, ultra thick] (-1.05, 0.32) -- (1.05, 0.32);
+\draw[navy, ultra thick] (-1.05, -0.32) -- (1.05, -0.32);
+\draw[fill=tealaccent!18, draw=none] (-1.05, -0.32) rectangle (1.05, 0.32);
+\draw[tealaccent, thick, ->] (-0.65, 0.68) -- (-0.65, -0.48);
+\draw[tealaccent, thick, ->] (0.0, 0.68) -- (0.0, -0.48);
+\draw[tealaccent, thick, ->] (0.65, 0.68) -- (0.65, -0.48);
+\end{scope}
+\node[tealaccent, font=\scriptsize, align=left, anchor=west] at (0.38, -1.20) {Full overlap + 54-pixel\\[-1pt]GLRT (\textbf{1.33 days} stat-only)};
+\end{scope}
+\end{tikzpicture}
+\caption{Cosmic-ray imaging physics and detector aiming. Panel~(a) shows how muons pass more easily through an air-filled cave than through surrounding stone. Panel~(b) illustrates why a flat two-layer detector loses most angled particles from a hillslope, whereas tilting the sensor face toward the target restores full active overlap.}
+\label{fig:news_diagram}
+\end{figure}
+
+Once we added exact tangent-plane solid angles, true calcium carbonate ($\mathrm{CaCO}_3$) stopping-power physics from the Groom et al.\ reference tables, exact Poisson likelihood statistics, 15 percent soft background noise, and horizontal two-plane coincidence geometry, that optimistic 15.4-day single-pixel estimate jumped nearly fivefold to \textbf{76.52 days}. Testing our realistic forward engine against published field campaigns confirmed the improvement: \texttt{DiffMuOED} reproduces real campaign timescales at Temperino Mine, Mt.\ Echia, and the ScanPyramids North Face Corridor within \textbf{2\% to 18\%}.
+
+\section{Why This Work Matters: From Forward Simulators to an Autopilot}
+
+Several respected open-source simulation tools already serve the muography community. \textbf{PUMAS} and \textbf{MUTE} provide high-precision Monte Carlo muon transport through deep rock, while \textbf{MUYSC} offers an end-to-end forward simulator and 3D reconstruction toolbox. Those frameworks act like one-way flight recorders: a scientist chooses a detector spot by hand, and the program reports what counts will arrive. Meanwhile, \textbf{TomOpt} pioneered machine-learning gradient optimization for muon detectors, but strictly for \textit{scattering} tomography of cargo portals and steel ladles over a few meters—not large-scale mountain or monument transmission surveys.
+
+\texttt{DiffMuOED} brings end-to-end differentiable optimization to geological transmission muography. By making ray–terrain intersections, limestone stopping-power splines, and tilted two-plane acceptance smoothly differentiable, its built-in optimizer automatically slides multiple stations around rugged hills, adjusts pitch and roll tilt angles, and tunes panel spacing to minimize global discovery time—even when the exact cave location is unknown beforehand. Rather than staring at one noisy pixel at a time, \texttt{DiffMuOED} scores the entire circular shadow of a candidate cavity at once using a \textbf{2D spatial matched-filter GLRT}, paired with a calibrated random-field false-alarm threshold ($6.24\sigma$ locally to achieve true $5\sigma$ global certainty across the whole sky view).
+
+\begin{featurebox}{By the Numbers: Pyramid Benchmark Transformation}
+\centering
+\small
+\begin{tabularx}{\linewidth}{@{}Xrr@{}}
+\toprule
+\textbf{Survey Configuration (Canonical 230\,m Limestone Pyramid)} & \textbf{5$\sigma$ Exposure Time} & \textbf{Relative Factor} \\
+\midrule
+Idealized point-detector textbook model (1 pixel) & 15.40 days & $1.00\times$ \\
+Realistic horizontal two-plane hodoscope (1 pixel) & 76.52 days & $4.97\times$ \\
+Tilted hodoscope aimed at chamber (1 pixel) & 28.43 days & $1.85\times$ \\
+Tilted hodoscope + 2D spatial matched filter (stat-only) & 1.33 days & $0.09\times$ \\
+Dual-station \texttt{DiffMuOED} autopilot (global $5\sigma$, correlated rock) & \textbf{0.79 days} & \textbf{0.05$\times$} \\
+\bottomrule
+\end{tabularx}
+\end{featurebox}
+
+Equally important, real rock is lumpy rather than uniform. Modeling natural three-dimensional bedrock density variations as a Gaussian random field uncovered a \textbf{cavity-scale correlation resonance}: natural density pockets roughly matching the size of the hidden cave ($\sim$8 meters wide) mimic a real void in any single-view image, capping detectability no matter how long a lone detector runs. Adding a second tracker at an intersecting angle cuts that systematic ambiguity by nearly 40 percent ($1.38\times$), and combining muon data with standard surface microgravimetry constrains long-wavelength bedrock uncertainty even further.
+
+\section{Uncovering Two Tropical Traps in Malaysia's Limestone Karst}
+
+Nearly all published cavity-muography campaigns have targeted mid-latitude Europe, Japan, or arid Egypt. Peninsular Malaysia presents a high-stakes tropical environment where iconic limestone towers such as Batu Caves near Kuala Lumpur and the sinkhole-prone Kinta Valley—which has recorded more than 270 sinkhole collapses since 1970—combine steep 60-degree cliffs, heavy vegetation, intense monsoons, and equatorial geomagnetic shielding.
+
+Constructing a smooth cliff elevation model inspired by Batu Caves morphometry revealed two coupled tropical effects absent from standard mid-latitude survey planners:
+\begin{enumerate}[leftmargin=1.6em]
+  \item \textbf{Monsoon groundwater masking—and time-lapse monitoring.} Heavy seasonal rainfall saturates dissolution microcracks and pores in weathered limestone. Filling 6\% to 15\% interconnected pore space with rainwater adds up to $2{,}394\text{ g\,cm}^{-2}$ along a 160-meter oblique rock path, completely hiding the muon brightness of a dry air cavern up to \textbf{10.63 meters} wide. Flipping that problem upside down creates a new hydrogeological instrument: differencing dry-season and monsoon-season radiographs cancels static limestone walls completely and resolves seasonal aquifer storage at $3.47\sigma$ to $5.69\sigma$ within 30 days.
+  \item \textbf{The equatorial open-sky calibration mirage.} Near the geomagnetic equator in Peninsular Malaysia, Earth's strong magnetic field (cutoff rigidity $15.5$ to $17.2\text{ GV}$) deflects low-energy cosmic rays away before they reach the atmosphere, cutting sea-level open-sky calibration muons above $1\text{ GeV}$ by \textbf{19.48\%} while leaving deep-rock muons above $75\text{ GeV}$ completely unaffected. Because field teams routinely measure detector efficiency during open-sky runs, normalizing an equatorial open-sky run against standard mid-latitude flux formulas secretly fools analysts into overestimating underground rock density by \textbf{+8.57\%} (or \textbf{+11.13\%} above $0.5\text{ GeV}$).
+\end{enumerate}
+
+Even on steep cliff flanks where poorly aimed exterior detectors fail indefinitely, \texttt{DiffMuOED} automatically locates dual cliff-base stations and tilts them into clean lines of sight, converging to a global $5\sigma$ cave detection in \textbf{34.44 days}.
+
+\section{How to Use \texttt{DiffMuOED} in Four Beginner Steps}
+
+You do not need a supercomputer or a particle-physics background to design realistic muography surveys with \texttt{DiffMuOED}. The open-source Python package relies only on standard scientific libraries (\texttt{numpy}, \texttt{scipy}, and \texttt{matplotlib}) and runs in seconds on any modern laptop.
+
+\subsection*{Step 1. Install and Verify the Package}
+
+Open a terminal inside the repository root directory, install \texttt{DiffMuOED} in editable mode, and execute the built-in \texttt{pytest} verification suite to confirm all physics, quadrature, and gradient checks pass on your system.
+
+\begin{lstlisting}[language=bash]
+pip install -e ".[dev]"
+PYTHONPATH=. pytest -v
+\end{lstlisting}
+
+All 8 automated verification tests pass in roughly six seconds.
+
+\subsection*{Step 2. Estimate Realistic Exposure for a Single View}
+
+Begin with a direct forward check. Suppose you place a $0.25\text{ m}^2$ two-plane hodoscope at $(0, -40, 3)\text{ m}$ aimed toward a hidden chamber inside a 230-meter limestone pyramid, and want to know how many days a single $2^\circ$ sky pixel requires to confirm the void at $5\sigma$ significance.
+
+\begin{lstlisting}
+import numpy as np
+from diffmuoed import (
+    DAY_SECONDS, Hodoscope, PyramidTarget, TransportModel,
+    exact_pixel_solid_angle, exposure_for_significance,
+)
+
+target = PyramidTarget(base=230.0, height=139.0, density=2.50)
+transport = TransportModel()  # Groom CaCO3 limestone stopping power
+det = Hodoscope(area_m2=0.25, plane_sep_m=0.50, beta_y_rad=np.radians(30.84))
+
+origin = np.array([0.0, -40.0, 3.0])
+ay = np.radians(30.0)
+d = np.array([[0.0, np.tan(ay), 1.0]])
+d /= np.linalg.norm(d, axis=1, keepdims=True)
+
+X_void = target.opacity(origin, d, include_void=True)[0]
+X_rock = target.opacity(origin, d, include_void=False)[0]
+omega = exact_pixel_solid_angle(0.0, ay, np.radians(2.0))
+a_eff = det.effective_area_and_grads(d)["A_eff"][0]
+
+scale = a_eff * omega * DAY_SECONDS
+rate_rock = transport.transmitted_flux(X_rock, d[0, 2]) * scale
+rate_void = transport.transmitted_flux(X_void, d[0, 2]) * scale
+noise = 0.15 * rate_rock
+
+t5_days = exposure_for_significance(rate_void + noise, rate_rock + noise)
+print(f"Effective tilted area: {a_eff:.4f} m^2")
+print(f"5-sigma single-pixel exposure: {t5_days:.2f} days")
+\end{lstlisting}
+
+Running this snippet immediately outputs an effective tilted area of \texttt{0.2217 m\textsuperscript{2}} and a $5\sigma$ exposure of \textbf{28.43 days}.
+
+\subsection*{Step 3. Let the Optimizer Place and Aim Detectors Automatically}
+
+In a real exploration campaign, you rarely know the cavity's exact coordinates beforehand. Provide a small cloud of candidate cave positions (\texttt{prior\_voids}) alongside accessible ground bounds where teams can safely set up equipment, and let \texttt{DiffMuOEDOptimizer} find the optimal station position, tilt angles, and plane separation automatically.
+
+\begin{lstlisting}
+from diffmuoed import (
+    DiffMuOEDOptimizer, PyramidTarget, StationParam, TransportModel,
+)
+
+target = PyramidTarget()
+transport = TransportModel()
+prior_voids = [
+    (0.0, 0.0, 70.0, 10.0),
+    (-10.0, 5.0, 70.0, 10.0),
+    (10.0, -5.0, 70.0, 10.0),
+]
+
+opt = DiffMuOEDOptimizer(
+    target, transport, prior_voids,
+    L_corr_m=10.0, global_z_threshold=6.24,
+)
+init = [StationParam(0.0, -55.0, 3.0, 0.0, 0.0, 0.60)]
+bounds = [[(-70, 70), (-70, -25), (-0.8, 0.8), (-0.8, 0.8), (0.30, 1.00)]]
+
+res = opt.optimize(init, bounds, maxiter=35)
+s = res.stations[0]
+print(f"Initial -> Optimal global 5-sigma time: {res.initial_T5_global_days:.1f} -> {res.expected_T5_global_days:.2f} days")
+print(f"Optimal position: ({s.x_m:.1f}, {s.y_m:.1f}) m, panel separation H = {s.plane_sep_m:.2f} m")
+\end{lstlisting}
+
+Within two seconds, the L-BFGS-B gradient optimizer drives expected global $5\sigma$ search time down from more than 45,000 days to \textbf{2.57 days} by sliding closer to the pyramid base, tightening panel separation to \texttt{0.30 m}, and aiming the tracker face directly at the prior search cloud.
+
+\subsection*{Step 4. Inspect Tropical Karst Systematics or Reproduce All Results}
+
+You can evaluate monsoon groundwater density increases and equatorial open-sky flux suppression directly in a few lines, or execute the deterministic master script to regenerate every dataset and figure table in the accompanying research manuscript.
+
+\begin{lstlisting}
+from diffmuoed import (
+    equatorial_flux_factor, make_batu_caves_proxy_target,
+    saturated_limestone_spec,
+)
+
+dry = saturated_limestone_spec(porosity=0.10, saturation=0.0)
+wet = saturated_limestone_spec(porosity=0.10, saturation=1.0)
+karst = make_batu_caves_proxy_target()
+eq_ratio = equatorial_flux_factor(1.5, R_c=16.5)
+
+print(f"Monsoon bulk density jump: {dry.bulk_density:.3f} -> {wet.bulk_density:.3f} g/cm^3")
+print(f"Equatorial 1.5 GeV open-sky flux ratio (16.5 GV): {eq_ratio:.3f}")
+\end{lstlisting}
+
+To regenerate every JSON summary and plot table across the full study, run:
+
+\begin{lstlisting}[language=bash]
+python3 scripts/run_all_analyses.py
+\end{lstlisting}
+
+\begin{glossarybox}{Plain-Language Glossary for Beginners}
+\small
+\begin{description}[leftmargin=0pt, itemsep=3pt, parsep=0pt]
+  \item[Muon.] A heavier, harmless subatomic cousin of the electron produced by cosmic rays high in the atmosphere that can travel through hundreds of meters of solid stone.
+  \item[Hodoscope.] A directional muon camera built from two or more stacked sensor panels; a particle must trigger all layers to record its arrival angle.
+  \item[Opacity.] The total mass of stone packed along a muon's viewing path, measured in grams per square centimeter ($\mathrm{g\,cm^{-2}}$).
+  \item[Matched Filter (GLRT).] A statistical pattern detector that evaluates all pixels belonging to a candidate cavity shadow together rather than relying on one noisy pixel.
+  \item[Differentiable OED.] Optimal experimental design powered by exact calculus derivatives (gradients), allowing a computer to slide and aim detectors automatically toward the shortest survey time.
+\end{description}
+\end{glossarybox}
+
+\end{document}

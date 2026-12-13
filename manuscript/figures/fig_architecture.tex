@@ -1,0 +1,112 @@
+\begin{figure}[t]
+\centering
+\begin{tikzpicture}[
+    scale=0.90,
+    transform shape,
+    >=Latex,
+    font=\footnotesize,
+    box/.style={
+        draw=blue!55!black,
+        fill=blue!4,
+        rounded corners=3pt,
+        minimum width=3.85cm,
+        minimum height=0.80cm,
+        align=center,
+        inner sep=3.5pt
+    },
+    accent/.style={
+        draw=teal!60!black,
+        fill=teal!6,
+        rounded corners=3pt,
+        minimum width=3.85cm,
+        minimum height=0.80cm,
+        align=center,
+        inner sep=3.5pt
+    },
+    lossbox/.style={
+        draw=orange!75!black,
+        fill=orange!8,
+        rounded corners=3pt,
+        minimum width=3.85cm,
+        minimum height=0.86cm,
+        align=center,
+        inner sep=3.5pt
+    }
+]
+
+% Left panel: Differentiable OED Closed Loop
+\node[font=\small\bfseries] at (0, 6.2) {(a) Differentiable Survey-Design Loop};
+
+\node[accent] (theta) at (0, 5.15) {Station Design Vector $\boldsymbol{\Theta}_k$\\[-1pt]{\scriptsize $(x_{d,k}, y_{d,k}, \beta_{x,k}, \beta_{y,k}, H_k)$}};
+\node[box]    (geom)  at (0, 3.85) {Smooth Ray--Surface Tracer\\[-1pt]{\scriptsize Implicit-function $\partial X / \partial \mathbf{x}_d$}};
+\node[box]    (trans) at (0, 2.55) {Material Transport \& Cutoff\\[-1pt]{\scriptsize $\mathrm{CaCO}_3$ spline $\Phi(X,\theta)$ and $\eta$}};
+\node[box]    (det)   at (0, 1.25) {Tilted Hodoscope Acceptance\\[-1pt]{\scriptsize $A_{\rm eff} = A \varepsilon \cos\theta_{\rm rel} f(\alpha'_x,\alpha'_y)$}};
+\node[lossbox](obj)   at (0, -0.10) {GRF Schur + 2D GLRT Objective\\[-1pt]{\scriptsize $\mathbb{E}_{\psi}[T_{5\sigma,\mathrm{global}}(\boldsymbol{\Theta})] + \lambda\,\mathrm{Cost}$}};
+
+\draw[->, thick, blue!55!black] (theta) -- node[right, font=\scriptsize] {ray origins} (geom);
+\draw[->, thick, blue!55!black] (geom)  -- node[right, font=\scriptsize] {opacity $X(\boldsymbol{\Theta})$} (trans);
+\draw[->, thick, blue!55!black] (trans) -- node[right, font=\scriptsize] {flux $\Phi, \partial\Phi/\partial X$} (det);
+\draw[->, thick, blue!55!black] (det)   -- node[right, font=\scriptsize] {rates $r_s, r_b$} (obj);
+
+% Gradient feedback path on the left side
+\draw[->, thick, dashed, orange!75!black]
+    (obj.west) -- ++(-0.72, 0)
+    node[midway, below, font=\scriptsize] {}
+    |- node[pos=0.25, left, align=right, font=\scriptsize, text=orange!70!black] {L-BFGS-B\\[-1pt]exact $\nabla_{\boldsymbol{\Theta}} J$}
+    (theta.west);
+
+% Right panel: Tilted Two-Plane Acceptance Geometry
+\begin{scope}[shift={(7.5, 2.4)}]
+\node[font=\small\bfseries] at (0, 3.8) {(b) Two-Plane Coincidence Acceptance};
+
+% Horizontal ground reference
+\draw[gray!60, dashed] (-2.95, -1.95) -- (2.95, -1.95);
+\node[gray!75!black, font=\scriptsize, anchor=south west] at (-2.92, -1.91) {Horizon};
+
+% Vertical zenith reference
+\draw[gray!60, dashed] (0, -1.95) -- (0, 3.1);
+\node[gray!75!black, font=\scriptsize, anchor=south] at (0, 3.12) {Zenith ($\theta = 0$)};
+
+% Tilted detector frame rotated by -28 deg (normal tilted right/upward by +28 deg)
+\begin{scope}[rotate=-28, shift={(0, -0.15)}]
+    % Plane 1 (bottom) and Plane 2 (top) separated by H
+    \draw[very thick, blue!65!black] (-1.45, -0.75) -- (1.45, -0.75);
+    \draw[very thick, blue!65!black] (-1.45,  0.75) -- (1.45,  0.75);
+
+    % Dimension L
+    \draw[<->, thick, black!70] (-1.45, -1.08) -- (1.45, -1.08)
+        node[midway, below, font=\scriptsize] {$L = \sqrt{A}$};
+
+    % Dimension H
+    \draw[<->, thick, black!70] (1.72, -0.75) -- (1.72, 0.75)
+        node[midway, right, font=\scriptsize] {$H$};
+
+    % Detector normal
+    \draw[->, thick, teal!70!black] (0, -0.75) -- (0, 2.15)
+        node[above, font=\scriptsize, text=teal!70!black] {$\hat{\mathbf{n}}(\beta)$};
+
+    % Incoming muon rays at angle alpha' = 18 deg clockwise of detector normal
+    \draw[fill=teal!18, draw=none, opacity=0.65] (-1.45, -0.75) -- (0.96, -0.75) -- (1.45, 0.75) -- (-0.96, 0.75) -- cycle;
+    \draw[->, thick, red!65!black, dashed] (-1.11, 1.80) -- (-1.94, -0.75);
+    \draw[->, thick, red!75!black] (-0.62, 1.80) -- (-1.45, -0.75);
+    \draw[->, thick, red!75!black] ( 0.83, 1.80) -- ( 0.00, -0.75);
+    \draw[->, thick, red!75!black] ( 1.79, 1.80) -- ( 0.96, -0.75);
+
+    % Angle arc for alpha' between detector normal and central incoming ray
+    \draw[->, thin, red!75!black] (0, 1.25) arc[start angle=90, end angle=72, radius=2.00];
+    \node[red!75!black, font=\scriptsize] at (0.34, 1.48) {$\alpha'$};
+\end{scope}
+
+% Tilt angle arc beta from zenith to normal centered at (0,0)
+\draw[->, thick, teal!70!black] (0, 1.45) arc[start angle=90, end angle=62, radius=1.45];
+\node[teal!70!black, font=\scriptsize] at (0.38, 1.62) {$\beta$};
+
+% Clean summary callout box at bottom right
+\node[draw=gray!50, fill=gray!5, rounded corners=2pt, align=center, font=\scriptsize, inner sep=4pt]
+    at (0, -2.68) {Active overlap $f(\alpha'_x,\alpha'_y) = \prod_{j\in\{x,y\}}\max\!\big(0, 1 - \frac{H}{L}|\tan\alpha'_j|\big)$\\[-1pt]Foreshortening $\cos\theta_{\rm rel} = \hat{\mathbf{d}}\cdot\hat{\mathbf{n}}(\beta)$};
+\end{scope}
+
+\end{tikzpicture}
+\caption{Architecture of the differentiable survey-design framework and tilted hodoscope acceptance model. Panel (a) illustrates the closed-loop optimization flow coupling smooth ray--surface tracing, material stopping-power splines, tilted coincidence acceptance, and the spatially correlated discovery objective via exact reverse-pass gradients. Panel (b) defines the detector tilt angle $\beta$, local incidence angle $\alpha'$, and reduced active overlap region across two parallel tracking planes of width $L$ separated by height $H$.}
+\label{fig:architecture}
+\end{figure}

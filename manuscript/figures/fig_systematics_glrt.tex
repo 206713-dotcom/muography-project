@@ -1,0 +1,71 @@
+\begin{figure}[t]
+\centering
+\begin{minipage}[t]{0.48\textwidth}
+\centering
+\begin{tikzpicture}
+\begin{axis}[
+    width=0.92\linewidth,
+    height=5.5cm,
+    xmode=log,
+    xmin=1, xmax=365,
+    ymin=0, ymax=22,
+    xlabel={Exposure time $T$ (days)},
+    ylabel={Systematics-marginalized $Z_{A,\mathrm{sys}}$ ($\sigma$)},
+    xlabel style={font=\footnotesize},
+    ylabel style={font=\footnotesize},
+    tick label style={font=\scriptsize},
+    grid=both,
+    grid style={dashed, gray!30},
+    legend style={font=\scriptsize, at={(0.03,0.97)}, anchor=north west, draw=gray!50, fill=white, fill opacity=0.9},
+    title={(a) Single-pixel asymptotic systematic ceilings},
+    title style={font=\small}
+]
+\addplot[thick, black, dashed] table[x=T_days, y=Z_0pct] {data/sys_ceiling.dat};
+\addlegendentry{$\delta_\rho = 0\%$ (stat only)}
+
+\addplot[thick, blue!75!black] table[x=T_days, y=Z_1pct] {data/sys_ceiling.dat};
+\addlegendentry{$\delta_\rho = 1\%$ ($Z_{\max}=18.10\sigma$)}
+
+\addplot[thick, teal!75!black] table[x=T_days, y=Z_2pct] {data/sys_ceiling.dat};
+\addlegendentry{$\delta_\rho = 2\%$ ($Z_{\max}=9.05\sigma$)}
+
+\addplot[thick, red!75!black] table[x=T_days, y=Z_4pct] {data/sys_ceiling.dat};
+\addlegendentry{$\delta_\rho = 4\%$ ($Z_{\max}=4.53\sigma$)}
+
+\draw[dotted, thick, gray!70!black] (axis cs:1,5.0) -- (axis cs:365,5.0);
+\node[gray!60!black, font=\scriptsize, anchor=south west] at (axis cs:1.2,5.3) {$5\sigma$ threshold};
+\end{axis}
+\end{tikzpicture}
+\end{minipage}\hfill
+\begin{minipage}[t]{0.48\textwidth}
+\centering
+\begin{tikzpicture}
+\begin{axis}[
+    width=0.92\linewidth,
+    height=5.5cm,
+    ymode=log,
+    xmin=0.3, xmax=5.3,
+    ymin=0.7, ymax=700,
+    xtick={0.5,1,2,4,5},
+    xlabel={Angular pixel bin width $\Delta\theta$ (degrees)},
+    ylabel={Statistical $5\sigma$ exposure $T_{5\sigma}$ (days)},
+    xlabel style={font=\footnotesize},
+    ylabel style={font=\footnotesize},
+    tick label style={font=\scriptsize},
+    grid=both,
+    grid style={dashed, gray!30},
+    legend style={font=\scriptsize, at={(0.97,0.97)}, anchor=north east, draw=gray!50, fill=white, fill opacity=0.9},
+    title={(b) Resolution invariance of 2D matched GLRT},
+    title style={font=\small}
+]
+\addplot[thick, red!75!black, mark=o, mark size=2pt] table[x=step_deg, y=T5_pix] {data/binning_glrt.dat};
+\addlegendentry{Single brightest pixel}
+
+\addplot[thick, blue!75!black, mark=square*, mark size=1.8pt] table[x=step_deg, y=T5_glrt] {data/binning_glrt.dat};
+\addlegendentry{2D spatial matched GLRT}
+\end{axis}
+\end{tikzpicture}
+\end{minipage}
+\caption{Statistical discovery limits and spatial likelihood invariance for the tilted realistic hodoscope. Panel (a) shows single-pixel Asimov profile-likelihood significance curves versus exposure time under rock-density uncertainties $\delta_\rho \in \{0, 1, 2, 4\}\%$. At $\delta_\rho = 4\%$ the significance saturates at $Z_{\max} = 4.53\sigma$, leaving a $5\sigma$ detection mathematically unreachable. Panel (b) demonstrates that single-pixel $5\sigma$ exposure drops artificially by two orders of magnitude with coarser binning, whereas the 2D matched-filter GLRT holds steady at $1.28$--$1.33$~days across all bin sizes from $0.5^\circ$ to $5.0^\circ$.}
+\label{fig:systematics_glrt}
+\end{figure}

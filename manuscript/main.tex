@@ -1,0 +1,396 @@
+\documentclass[11pt, a4paper]{article}
+
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{amsmath}
+\usepackage{amsthm}
+\usepackage{newtxtext}
+\usepackage{newtxmath}
+\usepackage{microtype}
+
+\usepackage[a4paper, margin=2.3cm, headheight=24pt, headsep=12pt, footskip=24pt]{geometry}
+\usepackage{setspace}
+\setstretch{1.12}
+\usepackage{parskip}
+\usepackage[section]{placeins}
+\usepackage{needspace}
+\usepackage{fancyhdr}
+
+\usepackage[table]{xcolor}
+\definecolor{navy}{HTML}{1B365D}
+\definecolor{tealaccent}{HTML}{1F6F78}
+\definecolor{slate}{HTML}{4A5568}
+\definecolor{tintbg}{HTML}{F4F7FB}
+\definecolor{rulegray}{HTML}{CBD5E1}
+\definecolor{warmbg}{HTML}{FBF5E6}
+
+\usepackage{booktabs}
+\usepackage{tabularx}
+\usepackage{array}
+\usepackage{graphicx}
+\usepackage{caption}
+\usepackage[most]{tcolorbox}
+\usepackage{enumitem}
+\usepackage{siunitx}
+\usepackage{tikz}
+\usepackage{pgfplots}
+\usepackage[style=apa, backend=biber]{biblatex}
+\usepackage[colorlinks=true, linkcolor=navy, citecolor=tealaccent, urlcolor=navy]{hyperref}
+
+\usetikzlibrary{arrows.meta, positioning, calc, shapes.geometric}
+\pgfplotsset{compat=1.18}
+\addbibresource{references.bib}
+
+\captionsetup{
+  font={small},
+  labelfont={bf, color=navy},
+  labelsep=period,
+  skip=6pt
+}
+
+\pagestyle{fancy}
+\fancyhf{}
+\renewcommand{\headrulewidth}{0.4pt}
+\renewcommand{\headrule}{\hbox to\headwidth{\color{rulegray}\leaders\hrule height \headrulewidth\hfill}}
+\fancyhead[L]{\small\color{slate}\textit{Differentiable Optimal Experimental Design for Transmission Muography}}
+\fancyhead[R]{\small\color{slate}\thepage}
+\fancypagestyle{plain}{
+  \fancyhf{}
+  \renewcommand{\headrulewidth}{0pt}
+  \fancyfoot[C]{\small\color{slate}\thepage}
+}
+
+\title{\vspace{-0.4cm}\Large\bfseries\color{navy} Differentiable Systematics-Aware Optimal Experimental Design and Spatially Correlated Discovery Theory for Cosmic-Ray Transmission Muography}
+
+\author{
+  Evan Lim Hong Yan\\
+  University of Malaya, Kuala Lumpur, Malaysia
+  \and
+  Junyi Chai\\
+  Garden International School, Kuala Lumpur, Malaysia
+  \and
+  Samantha Chan Teng Wei\\
+  Sunway College, Kuala Lumpur, Malaysia
+}
+
+\date{December 2026}
+
+\begin{document}
+
+\maketitle
+\thispagestyle{plain}
+
+\begin{abstract}
+\noindent Planning cosmic-ray transmission muography campaigns requires predicting discovery exposure times under realistic detector acceptance, composition-dependent particle transport, and spatially correlated geological heterogeneity. Existing forward toolboxes simulate idealized radiographs or rely on manual grid searches, whereas gradient-based detector optimization has been restricted to scattering muon tomography. We present a differentiable, systematics-aware optimal experimental design framework and spatially correlated discovery theory implemented in the open-source Python package \texttt{DiffMuOED}. On a canonical $230$~m limestone pyramid benchmark inspired by historical pyramid muography, replacing an idealized constant-stopping-power point-detector model ($15.40$~days) with exact tangent-plane solid angles, calcium carbonate stopping power, Poisson profile-likelihood statistics, and horizontal two-plane hodoscope geometry increases single-pixel $5\sigma$ exposure nearly fivefold to $76.52$~days. Formulating detection around a binning-invariant two-dimensional spatial matched-filter generalized likelihood ratio test eliminates angular binning artifacts and restores statistical exposure to $1.33$~days when the tracker is tilted toward the target, while a calibrated two-dimensional Vitells--Gross Euler-characteristic trials correction establishes a $6.24\sigma$ local significance threshold for global $5\sigma$ discovery. Modeling bedrock density fluctuations as a three-dimensional Gaussian random field exposes a cavity-scale correlation resonance peaking at $1.25\%$ residual density uncertainty when correlation length matches void radius ($8$~m), which dual-view orthogonal parallax and Tarantola joint microgravimetry reduce by $1.38\times$. End-to-end L-BFGS-B gradient optimization over unknown cavity priors reduces expected global discovery time by $86.8\times$ on dual-station pyramid surveys ($0.79$~days) and converges to $34.44$~days on a steep tropical limestone tower massif. Evaluating equatorial systematics shows that monsoon groundwater saturation across $2\%$ to $15\%$ porosity masks $1.23$ to $10.63$~m equivalent air voids, while uncalibrated geomagnetic cutoff rigidity ($16.5$~GV) depresses sea-level open-sky calibration flux by $19.5\%$ above $1$~GeV and induces an $8.57\%$ apparent rock-density bias.
+\end{abstract}
+
+\vspace{4pt}
+\noindent\textbf{Keywords.} cosmic-ray transmission muography, differentiable optimal experimental design, Gaussian random fields, Poisson profile likelihood, spatial matched-filter GLRT, tropical karst systematics
+
+\section{Introduction}
+\label{sec:intro}
+
+Cosmic-ray muons provide a uniquely penetrating non-destructive probe of dense geological and archaeological structures \parencite{bonomi2020,navas2024pdg}. Produced in upper-atmospheric hadron cascades at kinetic energies spanning gigaelectronvolts to teraelectronvolts, surviving muons traverse tens to hundreds of meters of rock before reaching subsurface or flank-mounted particle trackers \parencite{gaisser2016}. Since the pioneering pyramid search by \textcite{alvarez1970}, transmission muography has achieved major structural discoveries, including the Big Void and North Face Corridor inside Khufu's Pyramid \parencite{morishima2017,procureur2023}, shallow volcanic tuff chambers beneath Mt.\ Echia \parencite{saracino2017}, mining cavities at Temperino Mine \parencite{borselli2022}, and karst fracture zones in the Buda Hills \parencite{nyitrai2024}. Modern simulation ecosystems have matured alongside these field campaigns, anchored by the backward Monte Carlo transport engine PUMAS \parencite{niess2022pumas}, the coupled air-shower and underground transfer framework MUTE \parencite{woodley2024mute}, and the Python forward-modeling toolbox MUYSC \parencite{pena2024muysc}.
+
+Despite these forward-modeling advances, survey planning before deployment still relies largely on uncoupled approximations or manual parameter scans. Simplified feasibility models routinely assume point detectors with unit acceptance, constant energy-loss coefficients, independent angular pixels, and spatially uniform rock density. Omitting multi-plane hodoscope geometry and background contamination can underestimate true single-pixel exposure by more than a factor of five, whereas treating rock density uncertainty as a fixed scalar offset obscures when off-chamber background rays can calibrate bedrock mass and when local heterogeneity breaks single-view calibration. Meanwhile, end-to-end differentiable optimization has transformed scattering muon tomography through TomOpt \parencite{strong2024tomopt}, optimizing tracker geometry directly against reconstruction loss, yet no comparable differentiable optimal experimental design framework exists for geophysical transmission surveys under realistic geological noise and unknown cavity locations.
+
+Furthermore, nearly all published cavity-imaging campaigns operate at mid-latitude temperate or arid sites where vertical geomagnetic cutoff rigidities lie between $2$ and $11$~GV. Equatorial karst regions such as Peninsular Malaysia combine steep tower topography, intense monsoon groundwater recharge, and high geomagnetic cutoff rigidities around $15.5$ to $17.2$~GV \parencite{smart2005,sato2016}. Because high cutoff rigidities deflect primary cosmic rays below roughly $16$~GV without affecting multi-hundred-gigaelectronvolt muons traversing deep limestone, normalizing underground transmission against low-energy open-sky runs predicted by mid-latitude parametrizations introduces a previously unquantified equatorial calibration trap.
+
+This work resolves these methodological gaps by unifying physics-validated forward modeling, spatially correlated discovery theory, and gradient-based survey optimization inside the open-source Python framework \texttt{DiffMuOED}, constructed using NumPy \parencite{harris2020numpy} and SciPy \parencite{virtanen2020scipy}. We first establish a canonical pyramid reference benchmark spanning exact ray--surface chords, high-order flux quadrature, calcium carbonate stopping power \parencite{groom2001}, radiative straggling regime limits, Highland multiple Coulomb scattering \parencite{highland1975,lynch1991}, exact tangent-plane solid angles, and tilted two-plane hodoscope acceptance \parencite{baccani2018mima}. We then derive the asymptotic systematic discovery ceiling under Poisson profile-likelihood inference \parencite{cousins2008,cowan2011}, introduce a binning-invariant two-dimensional spatial matched-filter generalized likelihood ratio test calibrated via Vitells--Gross random-field theory \parencite{gross2010,vitells2011}, and analyze the three-dimensional Gaussian random field correlation resonance mitigated by multi-view parallax and Tarantola joint microgravimetry \parencite{tarantola2005,barnoud2019,cosburn2019}. Finally, we formulate differentiable optimal experimental design over unknown cavity search volumes, verify empirical exposure scales against three published field campaigns, and evaluate tropical karst systematics on a smooth Batu Caves proxy massif informed by Malaysian fracture and digital elevation studies \parencite{zabidi2011,elmahdy2011,hawker2022fabdem,sibaruddin2026}.
+
+\section{Physics-Validated Forward and Detector Model}
+\label{sec:forward}
+
+\subsection{Reference Benchmark Geometry, Quadrature, and Solid-Angle Accuracy}
+\label{subsec:benchmark}
+
+Evaluating survey sensitivity requires separating numerical discretization errors from genuine physical effects. Motivated by historical pyramid transmission campaigns \parencite{alvarez1970,morishima2017,procureur2023}, we adopt a canonical $230$~m square-based limestone pyramid benchmark (height $139$~m, bulk density $\rho = 2.50\text{ g\,cm}^{-3}$) enclosing a $10$~m radius spherical air void centered at $(0, 0, 70)$~m, observed by a $0.25\text{ m}^2$ tracker positioned at $(0, -40, 3)$~m. Exact analytic ray--plane and ray--sphere intersections replace stepped ray marching, yielding a central vertical solid-rock opacity of $21{,}913.0\text{ g\,cm}^{-2}$ and matching $0.05$~m midpoint ray marching within $10^{-3}$ while providing exact analytical chord derivatives with respect to detector coordinates and viewing angles. Along the reference tangent direction $(a_x, a_y) = (0^\circ, 30^\circ)$ passing through the void core, exact chords yield $31{,}343.7\text{ g\,cm}^{-2}$ for solid limestone and $26{,}378.8\text{ g\,cm}^{-2}$ with the cavity present, corresponding to a $15.8\%$ solid-opacity deficit ($4{,}964.9\text{ g\,cm}^{-2}$).
+
+To prevent integration bias across steeply falling power-law muon spectra, \texttt{DiffMuOED} evaluates the sea-level differential flux parametrization of \textcite{guan2016} via per-ray $96$-node Gauss--Legendre quadrature in logarithmic energy $u = \ln E$. Rather than sharing a fixed energy grid across zenith angles or minimum-energy thresholds, each ray integrates cleanly across $[\ln E_{\min}, \ln E_{\max}]$, yielding a vertical open-sky intensity of $60.50\text{ m}^{-2}\text{s}^{-1}\text{sr}^{-1}$ above $1$~GeV and matching adaptive logarithmic quadrature to better than $10^{-12}$ relative precision. Similarly, tangent-plane detector projections require the exact differential solid-angle Jacobian $\Omega_{\mathrm{exact}} = \sec^2 a_x \sec^2 a_y (1 + \tan^2 a_x + \tan^2 a_y)^{-3/2}\Delta\theta^2$ rather than the small-angle approximation $\Omega_{\mathrm{small}} = \Delta\theta^2$. Over a $2^\circ \times 2^\circ$ angular bin, $\Omega_{\mathrm{small}}$ overestimates true pixel solid angle by $+15.5\%$ at $(0^\circ, 30^\circ)$ and by $+30.6\%$ at $(0^\circ, 40^\circ)$, directly inflating predicted muon rates at oblique viewing angles.
+
+\begin{table}[t]
+\centering
+\caption{Cumulative progression of statistical $5\sigma$ exposure time for the canonical $230$~m limestone pyramid benchmark observed at $(0^\circ, 30^\circ)$ with a $0.25\text{ m}^2$ tracker.}
+\label{tab:realism}
+\footnotesize
+\setlength{\tabcolsep}{4.5pt}
+\begin{tabular}{@{}lrrr>{\raggedright\arraybackslash}p{4.8cm}@{}}
+\toprule
+Modeling Stage & $A_{\mathrm{eff}}$ ($\mathrm{m}^2$) & $T_{5\sigma}$ (d) & Rel.\ Factor & Physical Upgrade Added \\
+\midrule
+Idealized point model & $0.2500$ & $15.40$ & $1.00\times$ & Constant CSDA, $\Delta\theta^2$, Gaussian $s/\sqrt{b}$ \\
+Exact solid angle & $0.2500$ & $17.78$ & $1.15\times$ & Tangent-plane Jacobian $\Omega_{\mathrm{exact}}$ \\
+Groom $\mathrm{CaCO}_3$ stopping & $0.2500$ & $19.42$ & $1.26\times$ & Energy-dependent $\mathrm{CaCO}_3$ stopping \\
+Poisson Asimov PLR & $0.2500$ & $22.27$ & $1.45\times$ & Exact Poisson profile-likelihood ratio \\
+Horizontal hodoscope & $0.0824$ & $76.52$ & $4.97\times$ & Two-plane overlap, $\varepsilon=0.90$, $15\%$ bg \\
+Tilted hodoscope & $0.2217$ & $28.43$ & $1.85\times$ & Normal aimed at target ($\beta_y = 30.84^\circ$) \\
+Tilted 2D matched GLRT & $0.2217$ & $1.33$ & $0.09\times$ & All $54$ void pixels via optimal template \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Cumulative Realism Progression and Two-Plane Acceptance}
+\label{subsec:realism}
+
+With exact chords and quadrature established, we quantify the physical realism gap separating an idealized point counter from an experimental muon tracker. A practical $0.25\text{ m}^2$ directional tracker such as the compact $50\times 50\times 50\text{ cm}^3$ MIMA hodoscope deployed at Temperino Mine \parencite{baccani2018mima,borselli2022} consists of parallel scintillator planes of width $L = \sqrt{A} = 0.50$~m separated by baseline height $H$. As illustrated in Figure~\ref{fig:architecture}, for a detector oriented with east--west tilt $\beta_x$ and north--south tilt $\beta_y$ defining local orthonormal tangent vectors $(\hat{\mathbf{u}}_x, \hat{\mathbf{u}}_y, \hat{\mathbf{n}})$, a muon arriving along unit direction $\hat{\mathbf{d}}$ crosses both planes only across an effective area
+\begin{equation}
+A_{\mathrm{eff}}(\hat{\mathbf{d}}, \beta_x, \beta_y, H) = A\,\varepsilon_{\mathrm{det}}\,\max(0, \cos\theta_{\mathrm{rel}}) \prod_{j\in\{x,y\}} \max\!\left(0, 1 - \frac{H}{L}|\tan\alpha'_j|\right),
+\label{eq:aeff}
+\end{equation}
+where $\cos\theta_{\mathrm{rel}} = \hat{\mathbf{d}}\cdot\hat{\mathbf{n}}$, $\tan\alpha'_j = (\hat{\mathbf{d}}\cdot\hat{\mathbf{u}}_j)/\cos\theta_{\mathrm{rel}}$, and $\varepsilon_{\mathrm{det}}$ denotes tracking efficiency.
+
+\input{figures/fig_architecture.tex}
+
+Applying each physical layer sequentially reveals why idealized feasibility estimates drastically underpredict single-pixel field exposures (Table~\ref{tab:realism} and Figure~\ref{fig:realism_ladder}). Starting from an idealized constant-stopping-power point-detector benchmark with small-angle pixels and Gaussian $s/\sqrt{b}$ scoring ($15.40$~days), exact tangent-plane solid angle raises exposure to $17.78$~days, replacing constant stopping power with energy-dependent calcium carbonate ($\mathrm{CaCO}_3$) tables increases it to $19.42$~days, and substituting exact Poisson profile likelihood lifts statistical exposure to $22.27$~days. Introducing a realistic horizontal two-plane hodoscope ($L = 0.50$~m, $H = 0.50$~m, $\varepsilon_{\mathrm{det}} = 0.90$, and $15\%$ soft/scattered background floor $f_{\mathrm{bg}} = 0.15$) collapses effective area at $30^\circ$ from $0.25\text{ m}^2$ to $0.0824\text{ m}^2$, inflating single-pixel exposure to $76.52$~days ($4.97\times$ above the idealized point model). Tilting the hodoscope toward the chamber center ($\beta_y = 30.84^\circ$) recovers $A_{\mathrm{eff}} = 0.2217\text{ m}^2$ and lowers single-pixel exposure to $28.43$~days. Replacing single-pixel thresholding with the two-dimensional spatial matched-filter generalized likelihood ratio test then harvests all $54$ void-intersecting pixels simultaneously, reducing purely statistical $5\sigma$ exposure to $1.33$~days. We also note that locating the detector at $(0, -40, 3)$~m represents an interior gallery or access-tunnel deployment $75$~m inside the $230$~m pyramid footprint. Moving the tilted hodoscope outside the pyramid base to $(0, -125, 3)$~m increases central rock opacity to $40{,}312\text{ g\,cm}^{-2}$ and lengthens statistical $5\sigma$ exposure to $73.27$~days for a single $2^\circ$ pixel or $13.07$~days under the two-dimensional matched filter.
+
+\input{figures/fig_realism_ladder.tex}
+
+\subsection{Stopping Power, Radiative Straggling Boundary, and Multiple Scattering}
+\label{subsec:transport}
+
+Underground muon range calculations depend critically on rock mineralogy and energy-dependent energy-loss mechanics. Constant coefficients $a = 2.0\times 10^{-3}\text{ GeV\,g}^{-1}\text{cm}^2$ and $b = 4.0\times 10^{-6}\text{ g}^{-1}\text{cm}^2$ pin ionization near the $1$~GeV minimum rather than tracking the relativistic Bethe--Bloch rise and overlook compositional differences between standard rock ($\langle Z^2/A\rangle = 5.50$) and pure limestone ($\mathrm{CaCO}_3$, $\langle Z/A\rangle = 0.49955$, $\langle Z^2/A\rangle = 6.275$, mean excitation $I = 136.4$~eV, radiation length $X_0 = 23.9\text{ g\,cm}^{-2}$). Our \texttt{transport} module integrates Bethe--Bloch ionization with Sternheimer density-effect parameters ($\rho_{\mathrm{crystal}} = 2.800\text{ g\,cm}^{-3}$) and muon--electron radiative corrections alongside energy-dependent bremsstrahlung, pair-production, and photonuclear terms calibrated to \textcite{groom2001}. At $10$~GeV and $100$~GeV in $\mathrm{CaCO}_3$, the model reproduces tabulated total stopping powers ($2.191$ vs.\ $2.188\text{ MeV\,cm}^2\text{g}^{-1}$ and $2.766$ vs.\ $2.775\text{ MeV\,cm}^2\text{g}^{-1}$) and continuous slowing-down approximation (CSDA) ranges ($4.917\times 10^3$ vs.\ $4.923\times 10^3\text{ g\,cm}^{-2}$ and $4.067\times 10^4$ vs.\ $4.067\times 10^4\text{ g\,cm}^{-2}$) within $0.32\%$. Remaining Sternheimer density-effect uncertainties across sedimentary lithologies can additionally modulate deep underground intensities by roughly $10\%$ \parencite{woodley2024mute}.
+
+To establish where deterministic CSDA breaks down relative to stochastic radiative energy-loss fluctuations, we execute per-depth importance-sampled Monte Carlo transport across $40$ to $1{,}200$~m of limestone ($\rho = 2.50\text{ g\,cm}^{-3}$), integrating a companion midpoint CSDA trajectory on identical initial energies to cancel step discretization error while sampling discrete bremsstrahlung and photonuclear jumps from a $1/v$ fractional loss spectrum. Table~\ref{tab:transport_depth} and Figure~\ref{fig:transport_mcs}a establish a crisp physical hierarchy. At shallow archaeology and karst depths up to $200$~m ($50{,}000\text{ g\,cm}^{-2}$), radiative straggling shifts transmitted flux by less than $0.5\%$ relative to CSDA, whereas replacing constant loss parameters with Groom $\mathrm{CaCO}_3$ stopping power depresses flux by $-8.48\%$ at $40$~m, $-21.00\%$ at the $125.5$~m baseline, and $-25.52\%$ at $200$~m. Stochastic straggling crosses the $1\%$ threshold only beyond $300$ to $400$~m ($+1.04\%$ to $+1.69\%$) and reaches $+15.92\%$ at $1{,}200$~m, defining the depth boundary beyond which stochastic PUMAS or MUTE transfer tensors must replace deterministic CSDA \parencite{niess2022pumas,woodley2024mute}.
+
+\begin{table}[t]
+\centering
+\caption{Comparison of constant CSDA, Groom $\mathrm{CaCO}_3$ stopping power, and Monte Carlo radiative straggling across 40 to 1,200~m of limestone ($\rho = 2.50\text{ g\,cm}^{-3}$).}
+\label{tab:transport_depth}
+\footnotesize
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{@{}rrrrrr@{}}
+\toprule
+Thick.\ (m) & Opacity ($\mathrm{g\,cm^{-2}}$) & Const.\ $E_{\min}$ (GeV) & $\mathrm{CaCO}_3$ $E_{\min}$ (GeV) & SP Shift (\%) & Strag.\ Shift (\%) \\
+\midrule
+$40.0$ & $10{,}000$ & $20.41$ & $21.51$ & $-8.48$ & $-0.23$ \\
+$80.0$ & $20{,}000$ & $41.64$ & $45.63$ & $-16.24$ & $+0.10$ \\
+$100.0$ & $25{,}000$ & $52.59$ & $58.26$ & $-18.64$ & $+0.18$ \\
+$125.5$ & $31{,}375$ & $66.86$ & $74.85$ & $-21.00$ & $-0.09$ \\
+$200.0$ & $50{,}000$ & $110.70$ & $126.37$ & $-25.52$ & $+0.49$ \\
+$300.0$ & $75{,}000$ & $174.93$ & $202.72$ & $-29.08$ & $+1.69$ \\
+$400.0$ & $100{,}000$ & $245.91$ & $287.87$ & $-31.44$ & $+1.04$ \\
+$600.0$ & $150{,}000$ & $411.06$ & $488.42$ & $-34.74$ & $+6.21$ \\
+$800.0$ & $200{,}000$ & $612.77$ & $737.53$ & $-37.35$ & $+7.71$ \\
+$1{,}000.0$ & $250{,}000$ & $859.14$ & $1{,}047.79$ & $-39.82$ & $+10.42$ \\
+$1{,}200.0$ & $300{,}000$ & $1{,}160.06$ & $1{,}435.45$ & $-42.34$ & $+15.92$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\input{figures/fig_transport_mcs.tex}
+
+Although CSDA accurately predicts total flux below $200$~m, multiple Coulomb scattering violates the independent-pixel assumption across angular bins narrower than several degrees. Integrating the differential Highland--Lynch--Dahl scattering variance \parencite{highland1975,lynch1991,navas2024pdg} backwards along the decelerating path through $125.5$~m of $\mathrm{CaCO}_3$ ($X_0 = 23.9\text{ g\,cm}^{-2}$) yields planar root-mean-square deflections $\theta_0$ of $6.07^\circ$ ($106.0$~mrad) at $E_{\mathrm{exit}} = 0.5$~GeV, $4.34^\circ$ at $1.0$~GeV, $3.03^\circ$ at $2.0$~GeV, $1.85^\circ$ at $5.0$~GeV, $1.25^\circ$ at $10.0$~GeV, and $0.44^\circ$ at $50.0$~GeV, with corresponding three-dimensional space deflections $\sqrt{2}\,\theta_0$ spanning $8.59^\circ$ down to $0.62^\circ$ (Figure~\ref{fig:transport_mcs}b). Exiting low-momentum muons below $5$~GeV therefore blur cavity edges over more than the nominal $2^\circ$ pixel width and generate correlated image noise unless low-momentum tracks are rejected by passive absorber layers or time-of-flight selections.
+
+\section{Discovery Theory Under Spatially Correlated Heterogeneity}
+\label{sec:theory}
+
+\subsection{Exact Profile Likelihood and the Asymptotic Systematic Ceiling}
+\label{subsec:ceiling}
+
+Evaluating detection sensitivity when signal-to-background ratio $f = s/b$ is substantial ($f = 0.471$ at the tilted $30^\circ$ pixel) requires exact Poisson profile-likelihood statistics rather than the Gaussian approximation $s/\sqrt{b}$. On the Asimov expectation dataset \parencite{cowan2011}, statistical discovery significance is
+\begin{equation}
+Z_{A,\mathrm{stat}} = \sqrt{2\left[(s + b)\ln\!\left(1 + \frac{s}{b}\right) - s\right]}.
+\label{eq:zstat}
+\end{equation}
+Incorporating relative background flux uncertainty $\varepsilon_b = \sigma_b / b$ as a profiled Gaussian nuisance parameter \parencite{cousins2008,cowan2011} gives the exact systematics-marginalized discovery significance
+\begin{equation}
+Z_{A,\mathrm{sys}}(T) = \sqrt{2\left[(s+b)\ln\!\left(\frac{(s+b)(b+\sigma_b^2)}{b^2 + (s+b)\sigma_b^2}\right) - \frac{b^2}{\sigma_b^2}\ln\!\left(1 + \frac{\sigma_b^2 s}{b(b+\sigma_b^2)}\right)\right]}.
+\label{eq:zsys}
+\end{equation}
+For rock-density uncertainty $\delta_\rho = \sigma_\rho / \rho$, background flux shifts proportionally through the dimensionless opacity-flux elasticity $\eta(X, \theta) = |\partial \ln \Phi / \partial \ln X|$, giving $\varepsilon_b = \eta \delta_\rho$. Evaluating $\eta$ directly from the $\mathrm{CaCO}_3$ spline derivative at $X = 31{,}344\text{ g\,cm}^{-2}$ and $\theta = 30^\circ$ yields $\eta = 2.280$, meaning a $1\%$ rock-density error shifts background muon flux by $2.28\%$.
+
+Because $s = f b$ and $\sigma_b = \varepsilon_b b$ both scale linearly with exposure time $T$, taking $T \to \infty$ in Equation~\eqref{eq:zsys} breaks textbook $\sqrt{T}$ scaling and yields a closed-form asymptotic discovery ceiling
+\begin{equation}
+Z_{\max} \equiv \lim_{T\to\infty} Z_{A,\mathrm{sys}}(T) = \sqrt{\frac{2}{\varepsilon_b^2}\left[f - \ln(1 + f)\right]}.
+\label{eq:zmax}
+\end{equation}
+For the baseline $(0^\circ, 30^\circ)$ configuration ($f = 0.471$, $\eta = 2.280$), an uncalibrated $4.0\%$ density uncertainty ($\varepsilon_b = 9.12\%$) permanently caps significance at $Z_{\max} = 4.53\sigma$, making $5\sigma$ single-pixel discovery mathematically impossible at any exposure (Figure~\ref{fig:systematics_glrt}a). Reducing uncalibrated density uncertainty to $2.0\%$ restores a $9.05\sigma$ ceiling and lengthens $5\sigma$ exposure from $22.27$ to $32.14$~days, whereas $1.0\%$ uncertainty reaches $5\sigma$ in $24.13$~days with an $18.10\sigma$ ceiling.
+
+\input{figures/fig_systematics_glrt.tex}
+
+\subsection{Binning-Invariant Matched-Filter Detection and 2D Look-Elsewhere Correction}
+\label{subsec:glrt_lee}
+
+Single-pixel peak significance exhibits strong artificial dependence on angular bin size $\Delta\theta$ because a $10$~m void at $78$~m slant distance subtends roughly $14.7^\circ$ and spans $54$ pixels at $2^\circ$ or $796$ pixels at $0.5^\circ$. By the Neyman--Pearson lemma, integrating the signal template $\mathbf{s}(\boldsymbol{\psi}) = \boldsymbol{\mu}_{\mathrm{void}}(\boldsymbol{\psi}) - \mathbf{b}$ across all image pixels $i \in \{1,\dots,N_{\mathrm{pix}}\}$ yields the uniformly most powerful two-dimensional spatial matched-filter generalized likelihood ratio test (GLRT), with statistical Asimov significance
+\begin{equation}
+Z_{\mathrm{GLRT}}(\boldsymbol{\psi}) = \sqrt{2 \sum_{i=1}^{N_{\mathrm{pix}}} \left[(s_i + b_i)\ln\!\left(1 + \frac{s_i}{b_i}\right) - s_i\right]}.
+\label{eq:glrt}
+\end{equation}
+Evaluating Equation~\eqref{eq:glrt} for the tilted realistic hodoscope across five bin widths from $0.5^\circ$ to $5.0^\circ$ eliminates the binning paradox (Table~\ref{tab:binning} and Figure~\ref{fig:systematics_glrt}b). While single-pixel $5\sigma$ exposure drops artificially from $435.52$~days at $0.5^\circ$ to $4.55$~days at $5.0^\circ$, the matched-filter GLRT holds virtually constant between $1.28$ and $1.33$~days ($23.75\sigma$ to $24.20\sigma$ at $30$~days), delivering a $329\times$ exposure reduction at $0.5^\circ$ resolution and $21.2\times$ at $2.0^\circ$. Angular resolution should therefore be chosen to sharpen void boundaries and stereo parallax rather than widened to boost pixel counts.
+
+\begin{table}[t]
+\centering
+\caption{Resolution invariance of the 2D spatial matched-filter GLRT compared with single-pixel peak thresholding for the tilted realistic hodoscope.}
+\label{tab:binning}
+\footnotesize
+\setlength{\tabcolsep}{5.5pt}
+\begin{tabular}{@{}rrrrrrr@{}}
+\toprule
+Bin Width ($^\circ$) & Void Pixels & Pixel $Z_{30\mathrm{d}}$ ($\sigma$) & Pixel $T_{5\sigma}$ (d) & GLRT $Z_{30\mathrm{d}}$ ($\sigma$) & GLRT $T_{5\sigma}$ (d) & Speedup ($\times$) \\
+\midrule
+$0.5$ & $796$ & $1.31$ & $435.52$ & $23.82$ & $1.32$ & $329.4$ \\
+$1.0$ & $203$ & $2.62$ & $108.88$ & $23.82$ & $1.32$ & $82.4$ \\
+$2.0$ & $54$ & $5.16$ & $28.17$ & $23.75$ & $1.33$ & $21.2$ \\
+$4.0$ & $12$ & $10.32$ & $7.04$ & $23.75$ & $1.33$ & $5.3$ \\
+$5.0$ & $7$ & $12.84$ & $4.55$ & $24.20$ & $1.28$ & $3.6$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+When scanning unknown cavity center coordinates across an image without prior localization, multiple testing inflates false-alarm rates. Brute-force Monte Carlo ensembles of $500$ null maps cannot resolve global $5\sigma$ significance ($p_{\mathrm{global}} = 2.87\times 10^{-7}$), and independent-pixel \v{S}id\'ak correction over $1{,}681$ pixels overpenalizes spatially correlated fields smoothed by multiple Coulomb scattering and matched filtering. Following \textcite{gross2010} and \textcite{vitells2011}, grounded in the excursion-set geometry of \textcite{adler2007random}, we compute the discrete two-dimensional Euler characteristic $\phi(A_u) = V - E + F$ (vertices minus horizontal and vertical edges plus filled unit squares exceeding threshold $u = Z_{\mathrm{local}}^2$) across $400$ correlated null fields ($\sigma_{\mathrm{PSF}} = 2.0$~pixels) at reference thresholds $u_1 = 0.5$ and $u_2 = 2.0$. Solving the two-parameter system
+\begin{equation}
+p_{\mathrm{global}}(u) \le \mathbb{E}[\phi(A_u)] = \Phi(-\sqrt{u}) + e^{-u/2}\left(N_1 + \sqrt{u}\,N_2\right)
+\label{eq:vitells}
+\end{equation}
+yields $N_1 = 4.823$ and $N_2 = 12.229$. Validating Equation~\eqref{eq:vitells} against $20{,}000$ independent correlated null maps confirms tight agreement across the excursion tail (for instance, $p_{\mathrm{emp}} = 0.0895$ vs.\ $0.1044$ upper bound and $0.0991$ Poisson clumping at $3.5\sigma$, and $0.0149$ vs.\ $0.0181$ at $4.0\sigma$, compared with $0.3237$ and $0.0518$ under independent \v{S}id\'ak), as plotted in Figure~\ref{fig:grf_resonance}b. Extrapolating analytically establishes that a local peak of $5.0\sigma$ corresponds to only $3.48\sigma$ globally ($3.30\sigma$ under \v{S}id\'ak), and reaching a true $5.0\sigma$ global discovery requires $Z_{\mathrm{local}} = 6.24\sigma$, imposing a $1.56\times$ exposure factor.
+
+\subsection{3D Gaussian Random Field Resonance, Parallax, and Joint Gravimetry}
+\label{subsec:grf}
+
+Treating rock-density uncertainty as a single uniform scalar creates an artificial extreme, because truly uniform bulk shifts are calibrated away by surrounding off-chamber rays whereas uncorrelated grain-scale noise averages out over $125$~m chords. Real fractured limestone occupies the intermediate regime of a three-dimensional Gaussian random field (GRF) with pointwise standard deviation $\sigma_\rho$ and correlation length $L_{\mathrm{corr}}$,
+\begin{equation}
+\mathrm{Cov}\!\left[\delta\rho(\mathbf{r}),\,\delta\rho(\mathbf{r}')\right] = \sigma_\rho^2 \exp\!\left(-\frac{\|\mathbf{r} - \mathbf{r}'\|^2}{2 L_{\mathrm{corr}}^2}\right).
+\label{eq:grf}
+\end{equation}
+Integrating Equation~\eqref{eq:grf} via $48$-node Gauss--Legendre double quadrature along ray chords yields the ray-to-ray opacity covariance matrix $\mathbf{C}_X$. Partitioning viewing rays into candidate-void directions ($c$) and $16$ off-chamber calibration rays ($o$) surrounding the silhouette at $12^\circ$ and $22^\circ$ yields the Schur-complement conditional covariance remaining after optimal spatial background calibration,
+\begin{equation}
+\mathbf{C}_{c|o} = \mathbf{C}_{cc} - \mathbf{C}_{co}\left(\mathbf{C}_{oo} + \mathbf{C}_{\mathrm{stat}}\right)^{-1}\mathbf{C}_{oc},
+\label{eq:schur}
+\end{equation}
+where $\mathbf{C}_{\mathrm{stat}}$ represents $0.5\%$ per-ray statistical opacity noise. More generally, incorporating correlated background covariance $\mathbf{C}_b$ inside the matched-filter GLRT via the block-equivalent quadratic form $\mathbf{s}^T(\mathbf{D}_{\mathrm{stat}} + \mathbf{C}_b)^{-1}\mathbf{s}$, with $D_{\mathrm{stat},i} = s_i^2 / q_{\mathrm{stat},i}$, automatically performs Schur-complement off-chamber calibration inside the optimal spatial detector.
+
+Evaluating Equation~\eqref{eq:schur} for a $4.0\%$ pointwise rock-density fluctuation ($\sigma_\rho = 0.10\text{ g\,cm}^{-3}$) across $L_{\mathrm{corr}} \in [2, 200]$~m uncovers a striking cavity-scale correlation resonance (Figure~\ref{fig:grf_resonance}a). For broad bulk-density offsets ($L_{\mathrm{corr}} \ge 150$~m), off-chamber conditioning suppresses residual density uncertainty from $3.89\%$ down to $0.17\%$, eliminating the single-view systematic ceiling. At very short correlation lengths ($L_{\mathrm{corr}} = 2$~m), line integration already averages density fluctuations to $0.80\%$. However, when geological correlation length matches the cavity radius ($L_{\mathrm{corr}} = 8$~m), density anomalies neither average along the $125$~m chord nor correlate with off-chamber rays outside the cavity silhouette, exciting a sharp resonant systematic peak at $1.25\%$ residual density uncertainty ($1.23\%$ at $10$~m).
+
+\input{figures/fig_grf_resonance.tex}
+
+Adding a second orthogonal station at $(-40, 0, 3)$~m breaks this single-view degeneracy because a real cavity produces a matching fractional opacity deficit along both intersecting lines of sight while the long solid-rock approaches exhibit low residual correlation ($r_{12} = 0.29$ at $L_{\mathrm{corr}} = 8$~m). Generalized least-squares parallax fusion compresses the $8$~m resonant peak by a factor of $1.38$ to $0.91\%$ ($0.86\%$ at $10$~m). Embedding the same three-dimensional GRF prior inside a Tarantola Bayesian joint inversion \parencite{tarantola2005,nishiyama2014,rosas2017,barnoud2019,cosburn2019} alongside a $5\times 5$ surface microgravimetry grid ($\sigma_g = 12\,\mu\mathrm{Gal}$) further lowers posterior uncertainty across intermediate and broad wavelengths, reducing residual error to $0.104\%$ at $L_{\mathrm{corr}} = 200$~m.
+
+We also examine whether single-ray momentum or energy slicing can break density-versus-void degeneracy without multi-view parallax. Comparing equal-opacity rays at $X = 26{,}440\text{ g\,cm}^{-2}$ shows that uniform rock at reduced bulk density $2.11\text{ g\,cm}^{-3}$ versus $2.50\text{ g\,cm}^{-3}$ rock containing a $20$~m air void share identical $\langle Z/A\rangle$ and $\langle Z^2/A\rangle$, differing only through subtle Sternheimer density-effect shifts \parencite{groom2001,woodley2024mute}. Single-ray energy slicing therefore cannot separate uniform rock-density perturbations from dry air cavities. In contrast, comparing $\mathrm{CaCO}_3$ against liquid water ($\mathrm{H}_2\mathrm{O}$, $\langle Z/A\rangle = 0.5551$, $\langle Z^2/A\rangle = 3.600$) at identical $X = 26{,}440\text{ g\,cm}^{-2}$ elevates minimum survival energy from $61.96$ to $70.82$~GeV due to higher ionization per gram, lowering transmitted muon flux by $-23.7\%$ and enabling compositional discrimination between dry air cavities and water-filled karst conduits alongside low-momentum background rejection ($E_{\mathrm{exit}} < 2$~GeV).
+
+\section{Differentiable Optimal Experimental Design Framework}
+\label{sec:oed}
+
+To replace manual placement sweeps with constraint-aware multi-station survey planning, \texttt{DiffMuOED} couples smooth ray--surface intersections, spline muon transport, tilted hodoscope acceptance, and GRF-marginalized global GLRT discovery time into an end-to-end differentiable objective. For $K$ stations parameterized by $\boldsymbol{\Theta} = \{(x_{d,k}, y_{d,k}, \beta_{x,k}, \beta_{y,k}, H_k)\}_{k=1}^K$ within accessible topographic bounds $\mathcal{C}$, let $p(\boldsymbol{\psi})$ represent a discrete prior over unknown cavity centers and radii across a target search volume $\mathcal{V}$. Differentiating directly through discontinuous step functions fails because ray-marching boundaries have zero gradient almost everywhere. We overcome this by combining exact analytic ray--pyramid intersections and smooth $C^2$ bicubic elevation root-finding via the implicit function theorem,
+\begin{equation}
+\frac{\partial t^*}{\partial \mathbf{o}} = -\frac{(-\partial_x h,\, -\partial_y h,\, 1)}{d_z - \partial_x h\, d_x - \partial_y h\, d_y},
+\label{eq:ift}
+\end{equation}
+with softplus-smoothed void boundaries ($\epsilon_s = 0.35\text{ m}^2$) and softplus-smoothed coincidence overlaps in Equation~\eqref{eq:aeff}.
+
+Evaluating the exact exposure formula $T_{\mathrm{req}} = Z^2 I_{\mathrm{stat}} / (I_{\mathrm{stat}}^2 - Z^2 V_{\mathrm{sys}})$ directly inside gradient descent risks numerical reward collapse if an optimizer turns a detector away from the target so $I_{\mathrm{stat}} \to 0$ over a fixed denominator barrier. We eliminate this failure mode by optimizing the inverse discovery rate $\mathcal{I}_{\mathrm{net}} = I_{\mathrm{stat}} / Z_{\mathrm{global}}^2 - V_{\mathrm{sys}} / (I_{\mathrm{stat}} + 10^{-9})$, where $I_{\mathrm{stat}} = \sum_{k,i} r_{s,k,i}^2 / r_{b,k,i}$ and $V_{\mathrm{sys}} = \sum_k (\eta \sigma_{\rho,\mathrm{eff}} \sum_i r_{s,k,i})^2$ encode multi-station parallax attenuation of the cavity-scale GRF systematic variance, and minimizing
+\begin{equation}
+J(\boldsymbol{\Theta}) = \mathbb{E}_{\boldsymbol{\psi} \sim p(\boldsymbol{\psi})}\!\left[\frac{1}{\mathrm{softplus}(\mathcal{I}_{\mathrm{net}}(\boldsymbol{\Theta}, \boldsymbol{\psi}), \varepsilon_I)}\right] + \lambda_{\mathrm{cost}} \sum_{k=1}^K \left(H_k - 0.50\,\mathrm{m}\right)^2.
+\label{eq:oed}
+\end{equation}
+Because $\mathcal{I}_{\mathrm{net}} \to 0$ whenever a detector loses sight of the target, $J(\boldsymbol{\Theta})$ remains strictly bounded above $1/\varepsilon_I$ ($10^4$~days) across blind poses and equals exact $T_{5\sigma,\mathrm{global}}$ across all viable discovery regimes. Analytic gradients $\nabla_{\boldsymbol{\Theta}} J$ match central finite differences to relative error below $10^{-5}$ for both analytic pyramid targets and smooth bicubic karst terrains, enabling rapid L-BFGS-B optimization in under five seconds per multi-station survey problem.
+
+\section{Verification and Empirical Field Calibration}
+\label{sec:validation}
+
+Confidence in forward and inverse survey-design predictions requires automated verification across algorithmic precision, external physics benchmarks, and real field-campaign timescales. An automated \texttt{pytest} suite verifies all core numerical and physical components before any analysis executes. Ray-integrated flux quadrature matches adaptive logarithmic quadrature to relative precision better than $10^{-12}$, exact tangent-plane solid-angle Jacobians agree with two-dimensional spherical cell integration within $5\times 10^{-4}$, analytic pyramid chords match $0.05$~m ray marching within $10^{-3}$, Groom $\mathrm{CaCO}_3$ stopping powers and CSDA ranges match \textcite{groom2001} within $0.32\%$, three-dimensional GRF Schur covariance matrices remain symmetric and strictly positive definite across $L_{\mathrm{corr}} \in [2, 200]$~m, analytic OED gradients agree with central finite differences within $10^{-5}$, and 2D GLRT sensitivity remains invariant within $2.5\%$ across $1^\circ$ to $5^\circ$ binning.
+
+To verify that replacing idealized assumptions with realistic hodoscope acceptance, Groom stopping power, and background contamination closes the $5\times$ realism gap identified against field operations, we input published detector areas, plane separations, rock densities, and approximate overburden geometries for three landmark campaigns into \texttt{DiffMuOED} (Table~\ref{tab:field_bench}). For Temperino Mine \parencite{borselli2022}, modeling the $0.16\text{ m}^2$ active MIMA scintillator stack ($H = 0.34$~m, $25^\circ$ tilt) beneath $16$ to $42$~m of sloping marble/skarn overburden ($\rho = 2.70\text{ g\,cm}^{-3}$) yields $40{,}598$~events per day and predicts $49.3$~days to reach the $2\times 10^6$ underground event scale reported over roughly $60$~days of deployment ($-17.9\%$). For Mt.\ Echia \parencite{saracino2017}, modeling the $1.0\text{ m}^2$ MU-RAY tracker ($H = 0.50$~m) beneath $18$ to $45$~m of sloping volcanic tuff ($\rho = 1.71\text{ g\,cm}^{-3}$) yields $604{,}410$~events per day and reproduces the $14\times 10^6$-event pilot duration in $23.2$~days versus the published $26.0$~days ($-10.9\%$). For the ScanPyramids North Face Corridor \parencite{procureur2023}, modeling the three-plate nuclear emulsion stack ($0.19\text{ m}^2$ total area) viewing the $2.2$~m corridor chord through $28$~m of limestone masonry ($\rho = 2.20\text{ g\,cm}^{-3}$) at $50^\circ$ zenith with $0.8\%$ residual calibration error predicts $65.7$~days for $5\sigma$ per-pixel shape resolution, matching the $67.0$-day discovery film deployment within $2.0\%$. Across three independent detector technologies and rock lithologies, the \texttt{DiffMuOED} forward engine reproduces empirical campaign timescales within $2\%$ to $18\%$.
+
+\begin{table}[t]
+\centering
+\caption{Empirical field-campaign timescale validation comparing published exposures against \texttt{DiffMuOED} predictions.}
+\label{tab:field_bench}
+\footnotesize
+\setlength{\tabcolsep}{3.5pt}
+\begin{tabular}{@{}llrrrr@{}}
+\toprule
+Campaign and Detector & Reference & Pub.\ (d) & Pred.\ (d) & Diff.\ (\%) & Rate ($\mathrm{d^{-1}}$) \\
+\midrule
+Temperino Mine (MIMA) & \textcite{borselli2022} & $60.0$ & $49.3$ & $-17.9$ & $40{,}598$ \\
+Mt.\ Echia (MU-RAY) & \textcite{saracino2017} & $26.0$ & $23.2$ & $-10.9$ & $604{,}410$ \\
+ScanPyramids NFC (Emulsion) & \textcite{procureur2023} & $67.0$ & $65.7$ & $-2.0$ & $41{,}519$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\section{Case Studies on Pyramid Surveys and Tropical Malaysian Karst}
+\label{sec:cases}
+
+\subsection{Re-Evaluating Pyramid Surveys with Differentiable Multi-Station OED}
+\label{subsec:pyramid_oed}
+
+We first apply \texttt{DiffMuOED} to re-evaluate the canonical $230$~m limestone pyramid when the $10$~m chamber location is unknown across a five-point prior search cloud $\mathcal{V}$ spanning $x, y \in [-12, 12]$~m and $z \in [62, 78]$~m under $L_{\mathrm{corr}} = 10$~m GRF heterogeneity ($\sigma_\rho = 0.04\rho$) and the $Z_{\mathrm{local}} = 6.24\sigma$ global $5\sigma$ discovery threshold (Table~\ref{tab:oed} and Figure~\ref{fig:oed_optimization}). Starting from a naive horizontal single-station deployment at $(0, -55, 3)$~m with $H = 0.60$~m plane separation requires $3{,}218$~days because horizontal coincidence acceptance collapses near $40^\circ$ zenith. In $32$ L-BFGS-B iterations, the optimizer moves the station to $(-3.29, -40.03)$~m, tilts the detector normal by $(\beta_x, \beta_y) = (4.1^\circ, 31.7^\circ)$ toward $\mathcal{V}$, and compresses plane separation to the $0.30$~m lower bound, cutting expected global $5\sigma$ exposure by more than three orders of magnitude to $2.74$~days.
+
+\begin{table}[t]
+\centering
+\caption{Differentiable optimal experimental design summary over unknown cavity priors for single-station pyramid, dual-station pyramid, and dual-station Batu Caves proxy tropical tower karst.}
+\label{tab:oed}
+\footnotesize
+\setlength{\tabcolsep}{4.5pt}
+\begin{tabular}{@{}lrrrrp{5.5cm}@{}}
+\toprule
+Survey Scenario & Initial (d) & Optimal (d) & Iter.\ & Speedup & Optimal Coordinates and Tilts \\
+\midrule
+Pyramid 1-station & $3{,}218.28$ & $2.74$ & $32$ & $1{,}174\times$ & $(-3.3, -40.0)$~m, $(4.1^\circ, 31.7^\circ)$, $H=0.30$~m \\
+Pyramid 2-station & $68.61$ & $0.79$ & $44$ & $86.8\times$ & $(1.9, -25.0)$~m \& $(-25.0, 10.6)$~m, $H=0.30$~m \\
+Karst 2-station & $>10^8$ & $34.44$ & $35$ & $>10^6\times$ & $(-29.3, -72.0)$~m \& $(-88.5, -19.5)$~m \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\input{figures/fig_oed_optimization.tex}
+
+For a two-station survey initialized at orthogonal naive horizontal positions $(15, -55, 3)$~m and $(-55, 15, 3)$~m ($68.61$~days initial exposure), gradient optimization converges in $44$ iterations to $(1.86, -25.00)$~m with tilts $(0.0^\circ, 20.3^\circ)$ and $(-25.00, 10.59)$~m with tilts $(21.5^\circ, -7.4^\circ)$ at $H = 0.30$~m. Combining orthogonal baselines cuts the resonant cavity-scale GRF systematic floor while aligning both hodoscope normals toward the search volume, lowering expected global $5\sigma$ discovery time by $86.8\times$ to $0.79$~days.
+
+\subsection{Equatorial Tropical Karst Benchmark and Coupled Systematics}
+\label{subsec:malaysia}
+
+Tropical tower karst across Peninsular Malaysia, exemplified by Batu Caves in the Kuala Lumpur Limestone Formation and the sinkhole-prone Kinta Valley, presents severe geotechnical hazards driven by dense conjugate fracture sets \parencite{zabidi2011,elmahdy2011}. Rather than approximating steep tower karst as a symmetric cone, we construct a smooth $C^2$ bicubic elevation model inspired by Batu Caves morphometry, featuring steep $60^\circ$ flanks rising to $118$~m across an asymmetric $210 \times 165$~m footprint aligned along the dominant $\mathrm{N57^\circ W}$ fracture strike and enclosing an $8$~m radius target void at $(0, -14, 56)$~m. Deploying dual $0.25\text{ m}^2$ trackers strictly outside the cliff toe starts in an inaccessible sub-horizon configuration ($>10^8$~days) when initialized with shallow $15^\circ$ tilt, whereas \texttt{DiffMuOED} locates cliff-base stations at $(-29.30, -72.00)$~m (tilted $30.1^\circ, 41.1^\circ$) and $(-88.52, -19.54)$~m (tilted $65.9^\circ, -48.7^\circ$) that converge to a global $5\sigma$ discovery time of $34.44$~days (Figure~\ref{fig:oed_optimization}b).
+
+Tropical karst muography introduces three coupled systematics summarized in Table~\ref{tab:karst_budget} and Figure~\ref{fig:malaysian_karst}. First, intense monsoon rainfall infiltrates dissolution microcracks and vugs, raising pore saturation from dry season ($S_w \approx 0$) to full monsoon saturation ($S_w = 1$). Across interconnected porosities $\phi = 2\%$ to $15\%$ computed with Bragg-mixed water-saturated $\mathrm{CaCO}_3$ stopping power, bulk rock density increases by $+0.77\%$ to $+6.66\%$, adding $319$ to $2{,}394\text{ g\,cm}^{-2}$ along the $159.6$~m oblique rock path ($39{,}903\text{ g\,cm}^{-2}$ baseline, $\eta = 2.274$). This seasonal water load completely masks an equivalent $1.23$ to $10.63$~m air cave if dry baseline density is assumed. Conversely, time-lapse differential muography contrasting dry and monsoon campaigns cancels static karst topography identically and resolves aquifer storage changes across a $15$-pixel void patch at $3.47\sigma$ for $\phi = 10\%$ and $5.69\sigma$ for $\phi = 15\%$ within $30$~days (Figure~\ref{fig:malaysian_karst}a).
+
+\begin{table}[t]
+\centering
+\caption{Quantitative systematic error budget for equatorial tropical karst muography on the Batu Caves proxy limestone tower.}
+\label{tab:karst_budget}
+\footnotesize
+\setlength{\tabcolsep}{3.2pt}
+\begin{tabular}{@{}l >{\raggedright\arraybackslash}p{3.1cm} >{\raggedright\arraybackslash}p{2.9cm} r l@{}}
+\toprule
+Systematic Source & Parameter Regime & Opacity or Density Shift & Flux Bias (\%) & Equiv.\ Cave or Impact \\
+\midrule
+Monsoon pore water & $\phi = 6\%$ ($S_w = 0 \to 1$) & $+2.41\%$ bulk density & $-5.48$ & $3.84$~m masked ($1.94\sigma$ TL) \\
+Monsoon pore water & $\phi = 10\%$ ($S_w = 0 \to 1$) & $+4.19\%$ bulk density & $-9.53$ & $6.69$~m masked ($3.47\sigma$ TL) \\
+Monsoon pore water & $\phi = 15\%$ ($S_w = 0 \to 1$) & $+6.66\%$ bulk density & $-15.14$ & $10.63$~m masked ($5.69\sigma$ TL) \\
+Global DEM error & $1.86$~m GNSS RMSE & $0.66\%$ opacity error & $1.51$ & Minor vs.\ $2\%$ rock noise \\
+Global DEM error & $6.42$~m ICESat-2 RMSE & $2.30\%$ opacity error & $5.24$ & Requires airborne LiDAR \\
+Equatorial cutoff & $R_c = 16.5$~GV ($>1.0$~GeV cal.) & $+8.57\%$ apparent $\rho$ & $-19.48$ & Open-sky calibration trap \\
+Equatorial cutoff & $R_c = 16.5$~GV ($>0.5$~GeV cal.) & $+11.13\%$ apparent $\rho$ & $-25.29$ & Open-sky calibration trap \\
+3D GRF bedrock & $L_{\mathrm{corr}} = 8$~m ($4\%$ prior) & $1.25\%$ (1-view) / $0.91\%$ (2-view) & $2.84$ / $2.07$ & Breaks $Z_{\max}$ ceiling \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\input{figures/fig_malaysian_karst.tex}
+
+Second, global $30$~m digital elevation models exhibit substantial vertical error over vegetated tropical topography. Regional Malaysian evaluations against GNSS benchmarks and ICESat-2 altimetry report vertical RMSE values ranging from $1.86$~m to $6.42$~m \parencite{sibaruddin2026}, alongside forest canopy height biases mitigated only partially by bare-earth products such as FABDEM \parencite{hawker2022fabdem}. Propagating uniform elevation perturbations into our $C^2$ cliff ray tracer shows that $1.86$~m RMSE shifts column opacity by only $0.66\%$ ($1.51\%$ flux bias), whereas $6.42$~m RMSE induces a $2.30\%$ opacity error ($5.24\%$ flux bias) that rivals intrinsic rock heterogeneity and mandates drone LiDAR topography for steep mogote flanks.
+
+Third, Peninsular Malaysia sits near the geomagnetic equator where vertical cutoff rigidities reach $R_c = 15.5$ to $17.2$~GV \parencite{smart2005}. Evaluating our closed-form \textcite{gaisser2016} Feynman-scaling cascade cutoff relative to mid-latitude reference $R_{\mathrm{ref}} = 3.0$~GV reveals strong suppression of low-energy sea-level muons ($-19.48\%$ integrated deficit above $1.0$~GeV and $-25.29\%$ above $0.5$~GeV at $R_c = 16.5$~GV) alongside exactly $0.00\%$ attenuation above $75$~GeV inside rock (Figure~\ref{fig:malaysian_karst}b). Because field surveys routinely measure detector acceptance during open-sky runs, normalizing an equatorial open-sky run against a mid-latitude spectrum such as \textcite{guan2016} artificially inflates inferred detector efficiency and propagates directly into the underground transmission ratio as an apparent $+8.57\%$ to $+11.13\%$ rock-density bias. Coupling latitude-dependent atmospheric models such as PARMA \parencite{sato2016} into open-sky calibration eliminates this equatorial bias cleanly.
+
+\section{Discussion and Conclusions}
+\label{sec:discussion}
+
+Unifying physics-validated muon transport, spatially correlated discovery theory, and differentiable optimal experimental design clarifies what physically limits cosmic-ray transmission muography in real geological deployments. While forward transport toolboxes such as PUMAS \parencite{niess2022pumas}, MUTE \parencite{woodley2024mute}, and MUYSC \parencite{pena2024muysc} provide accurate ray tracing and energy-loss tables, naive single-pixel feasibility estimates fail primarily by omitting two-plane coincidence geometry and spatially correlated rock heterogeneity. Once hodoscopes are tilted toward the search volume and analysis uses the binning-invariant 2D matched-filter GLRT, pure muon counting statistics cease to be the bottleneck for shallow targets under $150$~m of rock. Instead, discovery feasibility is governed by the cavity-scale GRF correlation resonance near $L_{\mathrm{corr}} \approx R_{\mathrm{void}}$, global random-field trial penalties, and environmental systematics.
+
+The \texttt{DiffMuOED} methodology bridges particle transport and geophysical inverse design by backpropagating exact chord and acceptance gradients through the GRF-marginalized global discovery objective. Across three empirical benchmarks spanning plastic scintillator hodoscopes and nuclear emulsions, the forward model reproduces published campaign timescales within $2\%$ to $18\%$. Applying differentiable OED over unknown cavity priors cuts global $5\sigma$ discovery exposure by $86.8\times$ on dual-station pyramid deployments ($0.79$~days) and identifies viable exterior cliff-base layouts ($34.44$~days) for steep tropical limestone towers where naive horizontal or poorly tilted stations remain blind. Future extensions can pair these differentiable two-dimensional layouts directly with full three-dimensional Tarantola Bayesian voxel inversions, incorporate Geant4-derived energy-dependent multiple scattering kernels into the spatial matched-filter template, and embed high-resolution drone LiDAR terrain grids for active tropical sinkhole monitoring in Peninsular Malaysia.
+
+Several practical constraints remain for field campaigns in humid equatorial karst. Global $30$~m satellite elevation models suffice only when vertical errors remain below roughly $2$~m and canopy stripping is reliable, whereas steep cliff overhangs require centimeter-scale airborne LiDAR. Seasonal monsoon groundwater recharge can mask meter-scale air cavities entirely if static density priors are assumed, yet also enables non-invasive time-lapse monitoring of karst aquifer storage when dry-season and wet-season radiographs are differenced. Finally, preventing the equatorial open-sky calibration trap requires incorporating geomagnetic cutoff rigidity corrections into free-sky acceptance measurements alongside environmental sealing against high tropical humidity. Together, these theoretical, statistical, and computational advances establish a rigorous blueprint for planning systematics-limited transmission muography surveys worldwide.
+
+\section*{Acknowledgements}
+\label{sec:ack}
+
+We thank Kim Siang Khaw and the Muon Physics Group at the Tsung-Dao Lee Institute, Shanghai Jiao Tong University, for introducing cosmic-ray muography research and advising on physical modeling and verification methodology.
+
+\section*{Data and Code Availability}
+\label{sec:code}
+
+The \texttt{diffmuoed} Python package, automated \texttt{pytest} verification suite, reproducible pipeline script (\texttt{scripts/run\_all\_analyses.py}), computed JSON summaries, and PGFPlots data tables are maintained in the project repository (\url{https://github.com/Evan-Lim/muography-project}) under an MIT license.
+
+\printbibliography
+
+\end{document}

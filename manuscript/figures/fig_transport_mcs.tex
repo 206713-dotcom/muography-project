@@ -1,0 +1,69 @@
+\begin{figure}[t]
+\centering
+\begin{minipage}[t]{0.48\textwidth}
+\centering
+\begin{tikzpicture}
+\begin{axis}[
+    width=0.86\linewidth,
+    height=5.5cm,
+    xmode=log,
+    xmin=35, xmax=1350,
+    ymin=-48, ymax=26,
+    xlabel={Limestone thickness (m)},
+    ylabel={Relative flux shift (\%)},
+    xlabel style={font=\footnotesize},
+    ylabel style={font=\footnotesize},
+    tick label style={font=\scriptsize},
+    grid=both,
+    grid style={dashed, gray!30},
+    legend style={font=\scriptsize, at={(0.03,0.97)}, anchor=north west, draw=gray!50, fill=white, fill opacity=0.9},
+    title={(a) Stopping-power bias vs.\ straggling},
+    title style={font=\small}
+]
+\addplot[thick, blue!70!black, mark=*, mark size=1.6pt] table[x=depth_m, y=sp_shift_pct] {data/transport_depth.dat};
+\addlegendentry{Groom $\mathrm{CaCO}_3$ vs.\ constant}
+
+\addplot[thick, red!75!black, mark=square*, mark size=1.6pt] table[x=depth_m, y=strag_shift_pct] {data/transport_depth.dat};
+\addlegendentry{Stochastic straggling vs.\ CSDA}
+
+\draw[dashed, gray!70] (axis cs:35,0) -- (axis cs:1350,0);
+\draw[dotted, teal!70!black, thick] (axis cs:300,-48) -- (axis cs:300,26);
+\node[teal!70!black, font=\scriptsize, anchor=south east] at (axis cs:285,-45) {CSDA ($<300\,$m)};
+\end{axis}
+\end{tikzpicture}
+\end{minipage}\hfill
+\begin{minipage}[t]{0.48\textwidth}
+\centering
+\begin{tikzpicture}
+\begin{axis}[
+    width=0.86\linewidth,
+    height=5.5cm,
+    xmode=log,
+    ymode=log,
+    xmin=0.42, xmax=58,
+    ymin=0.35, ymax=12,
+    xlabel={Exit kinetic energy $E_{\mathrm{exit}}$ (GeV)},
+    ylabel={RMS MCS deflection (degrees)},
+    xlabel style={font=\footnotesize},
+    ylabel style={font=\footnotesize},
+    tick label style={font=\scriptsize},
+    grid=both,
+    grid style={dashed, gray!30},
+    legend style={font=\scriptsize, at={(0.97,0.97)}, anchor=north east, draw=gray!50, fill=white, fill opacity=0.9},
+    title={(b) Highland MCS blurring (125.5\,m rock)},
+    title style={font=\small}
+]
+\addplot[thick, teal!70!black, mark=*, mark size=1.6pt] table[x=E_exit_GeV, y=theta_space_deg] {data/mcs_deflection.dat};
+\addlegendentry{3D space RMS ($\sqrt{2}\,\theta_0$)}
+
+\addplot[thick, orange!80!black, mark=triangle*, mark size=1.8pt] table[x=E_exit_GeV, y=theta0_deg] {data/mcs_deflection.dat};
+\addlegendentry{Planar RMS ($\theta_0$)}
+
+\draw[dashed, red!70!black, thick] (axis cs:0.42,2.0) -- (axis cs:58,2.0);
+\node[red!70!black, font=\scriptsize, anchor=north west] at (axis cs:0.46,1.82) {Baseline $2^\circ$ bin width};
+\end{axis}
+\end{tikzpicture}
+\end{minipage}
+\caption{Physical hierarchy of underground muon transport approximations in calcium carbonate ($\rho = 2.50$~g\,cm$^{-3}$). Panel (a) shows that replacing constant energy-loss coefficients with Groom $\mathrm{CaCO}_3$ stopping power depresses predicted vertical flux by 8.5\% to 42.3\%, whereas Monte Carlo radiative straggling remains within 0.5\% of deterministic CSDA below 200~m and exceeds a few percent only beyond 300--400~m. Panel (b) evaluates integrated Highland multiple Coulomb scattering across 125.5~m of limestone, confirming that exiting muons below 5~GeV deflect by more than the nominal $2^\circ$ pixel width.}
+\label{fig:transport_mcs}
+\end{figure}
