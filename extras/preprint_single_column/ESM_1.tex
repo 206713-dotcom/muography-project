@@ -1,0 +1,166 @@
+\documentclass[11pt, a4paper]{article}
+
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{amsmath,amssymb}
+\usepackage[a4paper, margin=2.3cm, headheight=24pt, headsep=12pt, footskip=24pt]{geometry}
+\usepackage{setspace}
+\setstretch{1.12}
+\usepackage{parskip}
+\usepackage{fancyhdr}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{graphicx}
+\usepackage{xcolor}
+\usepackage{caption}
+\usepackage[numbers,sort&compress]{natbib}
+\usepackage[colorlinks=true, linkcolor=blue!50!black, citecolor=blue!50!black, urlcolor=blue!50!black]{hyperref}
+\providecommand{\doiurl}[1]{\href{https://doi.org/#1}{\texttt{https://doi.org/#1}}}
+\providecommand{\bibcommenthead}{}
+\providecommand{\bauthor}[1]{#1}
+\providecommand{\bsnm}[1]{#1}
+\providecommand{\binits}[1]{#1}
+\providecommand{\bparticle}[1]{#1}
+\providecommand{\batitle}[1]{#1}
+\providecommand{\bjtitle}[1]{\textit{#1}}
+\providecommand{\bvolume}[1]{\textbf{#1}}
+\providecommand{\bissue}[1]{#1}
+\providecommand{\bfpage}[1]{#1}
+\providecommand{\blpage}[1]{#1}
+\providecommand{\byear}[1]{#1}
+\providecommand{\bpublisher}[1]{#1}
+\providecommand{\blocation}[1]{#1}
+\providecommand{\bbtitle}[1]{\textit{#1}}
+\providecommand{\bseries}[1]{#1}
+\providecommand{\beditor}[1]{#1}
+\providecommand{\bchapter}[1]{#1}
+\providecommand{\bcomment}[1]{#1}
+\providecommand{\burl}[1]{\url{#1}}
+\providecommand{\oauthor}[1]{#1}
+\providecommand{\osnm}[1]{#1}
+\providecommand{\oinits}[1]{#1}
+\def\endbibitem{}
+
+\renewcommand{\thesection}{S\arabic{section}}
+\renewcommand{\thetable}{S\arabic{table}}
+\renewcommand{\thefigure}{S\arabic{figure}}
+\renewcommand{\theequation}{S\arabic{equation}}
+
+\captionsetup{font={small}, labelfont={bf}, labelsep=period, skip=6pt}
+
+\pagestyle{fancy}
+\fancyhf{}
+\renewcommand{\headrulewidth}{0.4pt}
+\fancyhead[L]{\small\textit{Online Resource 1, Computational Geosciences}}
+\fancyhead[R]{\small\thepage}
+\fancypagestyle{plain}{
+  \fancyhf{}
+  \renewcommand{\headrulewidth}{0pt}
+  \fancyfoot[C]{\small\thepage}
+}
+
+\begin{document}
+
+\begin{center}
+{\small\textbf{Online Resource 1 (Electronic Supplementary Material)}}\\[4pt]
+{\small\textit{Computational Geosciences}}\\[10pt]
+{\Large\bfseries Differentiable Optimal Experimental Design for Subsurface Transmission Muography Under Spatially Correlated Heterogeneity}\\[10pt]
+{\normalsize Evan Lim Hong Yan$^{1*}$, Junyi Chai$^{2}$, Samantha Chan Teng Wei$^{3}$, Kim Siang Khaw$^{4}$}\\[6pt]
+{\footnotesize
+$^{1}$University of Malaya, Kuala Lumpur, Malaysia\\
+$^{2}$Garden International School, Kuala Lumpur, Malaysia\\
+$^{3}$Sunway College, Kuala Lumpur, Malaysia\\
+$^{4}$Tsung-Dao Lee Institute and School of Physics and Astronomy, Shanghai Jiao Tong University, Shanghai, China\\[4pt]
+$^{*}$Corresponding author e-mail \texttt{evanlim804@gmail.com} (ORCID 0009-0002-2011-8076)
+}
+\end{center}
+\vspace{4pt}
+\hrule
+\vspace{10pt}
+
+\section{Extended Forward Transport, Solid-Angle Jacobian, and Sternheimer Parameterization}
+\label{sec:supp_transport}
+
+In tangent-plane detector coordinates $(a_x, a_y)$, a viewing ray has unit direction
+\begin{equation}
+\hat{\mathbf{d}}(a_x, a_y) = \frac{(\tan a_x,\, \tan a_y,\, 1)^\top}{\sqrt{1 + \tan^2 a_x + \tan^2 a_y}}.
+\label{eq:supp_dir}
+\end{equation}
+Evaluating the surface-area element $\|\partial \hat{\mathbf{d}}/\partial a_x \times \partial \hat{\mathbf{d}}/\partial a_y\|\,\mathrm{d}a_x\,\mathrm{d}a_y$ yields the exact differential solid angle
+\begin{equation}
+\mathrm{d}\Omega = \frac{\sec^2 a_x\,\sec^2 a_y}{\left(1 + \tan^2 a_x + \tan^2 a_y\right)^{3/2}}\,\mathrm{d}a_x\,\mathrm{d}a_y.
+\label{eq:supp_omega}
+\end{equation}
+For a square angular pixel of width $\Delta\theta = 2^\circ$, the small-angle approximation $\Omega_{\mathrm{small}} = \Delta\theta^2$ matches Equation~\eqref{eq:supp_omega} at zenith $(0^\circ, 0^\circ)$ but overestimates true solid angle by $+15.5\%$ at $(0^\circ, 30^\circ)$ and by $+30.6\%$ at $(0^\circ, 40^\circ)$. Direct verification against eight-node two-dimensional spherical Gauss--Legendre cell integration confirms that evaluating Equation~\eqref{eq:supp_omega} at pixel centers reproduces exact cell integrals within $5 \times 10^{-4}$ across the full $80^\circ \times 80^\circ$ field of view.
+
+Underground muon energy loss in calcium carbonate ($\mathrm{CaCO}_3$, $\langle Z/A\rangle = 0.49955$, $\langle Z^2/A\rangle = 6.275$, mean excitation potential $I = 136.4$~eV, crystal density $\rho_{\mathrm{crystal}} = 2.800\text{ g\,cm}^{-3}$, radiation length $X_0 = 23.9\text{ g\,cm}^{-2}$) combines Bethe--Bloch ionization with Sternheimer density-effect corrections and muon--electron knock-on terms alongside energy-dependent bremsstrahlung, pair-production, and photonuclear radiative losses calibrated to Groom, Mokhov, and Striganov~\cite{groom2001}. In the ultra-relativistic regime, the Sternheimer density-effect correction $\delta(\beta\gamma)$ suppresses polarization-screened ionization losses asymptotically as $2\ln(\beta\gamma) - C_{\mathrm{st}}$, parameterized through the five threshold constants $X_0^{\mathrm{st}}$, $X_1^{\mathrm{st}}$, $a_{\mathrm{st}}$, $k_{\mathrm{st}}$, and $C_{\mathrm{st}}$ tied to crystal density and plasma frequency~\cite{groom2001,navas2024pdg}. Recent underground transport benchmarks demonstrate that uncertainties in sedimentary Sternheimer parameters and mineralogical composition induce a roughly $10\%$ nearly depth-independent shift in deep underground muon intensity~\cite{woodley2024mute}.
+
+To provide smooth, twice continuously differentiable lookups inside the adjoint optimization loop, continuous slowing-down ranges are integrated via eight-node Gauss--Legendre subpanels across $600$ logarithmic kinetic-energy intervals from $0.05$~GeV to $40$~TeV and inverted onto a $C^2$ cubic spline $E_{\min}(X)$, matching tabulated total stopping powers and ranges at $10$~GeV and $100$~GeV within $0.32\%$. Transmitted fluxes are interpolated on a $C^2$ bicubic spline in $(X, \cos\theta)$ over $114 \times 49$ nodes to supply continuous analytic derivatives $\partial \Phi / \partial X$ and $\partial \Phi / \partial \cos\theta$. Multiple Coulomb scattering through decelerating limestone is evaluated via backward integration of the Highland--Lynch--Dahl differential variance~\cite{highland1975,lynch1991,navas2024pdg}.
+
+\section{Calibration-Ray Layout Sensitivity of the GRF Resonance}
+\label{sec:supp_cal}
+
+To verify whether the cavity-scale correlation resonance near $L_{\mathrm{corr}} = 8$~m reported in Section~3.3 of the main manuscript depends strongly on the discretization of off-chamber background rays, we vary the number of surrounding calibration rays per viewing station across four concentric angular ring configurations ($N_{\mathrm{cal}} \in \{8, 16, 24, 32\}$) while keeping the $4.0\%$ pointwise GRF prior ($\sigma_\rho = 0.10\text{ g\,cm}^{-3}$), $0.5\%$ statistical ray noise, and $48$-node chord quadrature fixed. Table~\ref{tab:supp_cal} shows that quadrupling the off-chamber ray count shifts single-view residual density uncertainty by less than $1\%$ in relative terms ($1.249\%$ to $1.240\%$) and dual-view orthogonal residual uncertainty from $0.921\%$ to $0.889\%$, keeping the parallax suppression factor stably between $1.36\times$ and $1.40\times$.
+
+\begin{table}[t]
+\centering
+\caption{Sensitivity of single-view and dual-view Schur-conditioned residual density uncertainty at the $L_{\mathrm{corr}} = 8$~m resonance peak to the number of off-chamber calibration rays per station.}
+\label{tab:supp_cal}
+\footnotesize
+\setlength{\tabcolsep}{6pt}
+\begin{tabular}{@{}rlrrr@{}}
+\toprule
+Rays per View ($N_{\mathrm{cal}}$) & Ring Offsets from Cavity Axis & Single-View (\%) & Dual-View (\%) & Parallax Factor \\
+\midrule
+$8$ & $12^\circ$ & $1.249$ & $0.921$ & $1.357\times$ \\
+$16$ (baseline) & $12^\circ, 22^\circ$ & $1.248$ & $0.907$ & $1.377\times$ \\
+$24$ & $12^\circ, 17^\circ, 22^\circ$ & $1.241$ & $0.892$ & $1.392\times$ \\
+$32$ & $12^\circ, 16^\circ, 20^\circ, 24^\circ$ & $1.240$ & $0.889$ & $1.395\times$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\section{Illustrative Tropical Karst Environmental Systematics}
+\label{sec:supp_karst}
+
+As an illustrative demonstration of how \texttt{DiffMuOED} propagates coupled environmental nuisance parameters into exposure and density budgets, we evaluate a synthetic $C^2$ bicubic elevation massif inspired by Batu Caves morphometry in the Kuala Lumpur Limestone Formation~\cite{elmahdy2011,zabidi2011}. The terrain features steep $60^\circ$ flanks rising to $118$~m across an asymmetric $210 \times 165$~m footprint aligned along the dominant $\mathrm{N57^\circ W}$ fracture strike and encloses an $8$~m radius target void at $(0, -14, 56)$~m traversed by a $159.6$~m oblique rock path ($39{,}903\text{ g\,cm}^{-2}$ baseline opacity, elasticity $\eta = 2.274$). These synthetic calculations serve solely as a framework capability demonstration rather than site-specific geological predictions.
+
+Three coupled environmental mechanisms are quantified in Table~\ref{tab:supp_karst} and Figure~\ref{fig:supp_karst}. First, filling interconnected dissolution porosity $\phi \in [2\%, 15\%]$ from dry season ($S_w \approx 0$) to full monsoon saturation ($S_w = 1$) using Bragg-mixed water-saturated $\mathrm{CaCO}_3$ stopping power increases bulk density by $+0.77\%$ to $+6.66\%$, adding $319$ to $2{,}394\text{ g\,cm}^{-2}$ along the oblique path. That water load masks an equivalent $1.23$ to $10.63$~m dry air cavity when static dry density is assumed, whereas differencing dry-season and monsoon-season radiographs cancels static cliff topography identically and resolves seasonal aquifer storage changes across a $15$-pixel patch at $3.47\sigma$ ($\phi = 10\%$) to $5.69\sigma$ ($\phi = 15\%$) within $30$~days, consistent with recent hydrogeological muography sensitivity studies~\cite{tramontini2024}.
+
+\begin{table}[t]
+\centering
+\caption{Synthetic environmental systematic error budget computed on the Batu Caves proxy limestone tower massif.}
+\label{tab:supp_karst}
+\footnotesize
+\setlength{\tabcolsep}{3.5pt}
+\begin{tabular}{@{}l >{\raggedright\arraybackslash}p{3.1cm} >{\raggedright\arraybackslash}p{3.0cm} r l@{}}
+\toprule
+Systematic Source & Parameter Regime & Opacity or Density Shift & Flux Bias (\%) & Equiv.\ Cave or Impact \\
+\midrule
+Monsoon pore water & $\phi = 6\%$ ($S_w = 0 \to 1$) & $+2.41\%$ bulk density & $-5.48$ & $3.84$~m masked ($1.94\sigma$ TL) \\
+Monsoon pore water & $\phi = 10\%$ ($S_w = 0 \to 1$) & $+4.19\%$ bulk density & $-9.53$ & $6.69$~m masked ($3.47\sigma$ TL) \\
+Monsoon pore water & $\phi = 15\%$ ($S_w = 0 \to 1$) & $+6.66\%$ bulk density & $-15.14$ & $10.63$~m masked ($5.69\sigma$ TL) \\
+Global DEM error & $1.86$~m GNSS RMSE & $0.66\%$ opacity error & $1.51$ & Minor vs.\ $2\%$ rock noise \\
+Global DEM error & $6.42$~m ICESat-2 RMSE & $2.30\%$ opacity error & $5.24$ & Requires airborne LiDAR \\
+Equatorial cutoff & $R_c = 16.5$~GV ($>1.0$~GeV cal.) & $+8.57\%$ apparent $\rho$ & $-19.48$ & Open-sky calibration trap \\
+Equatorial cutoff & $R_c = 16.5$~GV ($>0.5$~GeV cal.) & $+11.13\%$ apparent $\rho$ & $-25.29$ & Open-sky calibration trap \\
+3D GRF bedrock & $L_{\mathrm{corr}} = 8$~m ($4\%$ prior) & $1.25\%$ (1-view) / $0.91\%$ (2-view) & $2.84$ / $2.07$ & Caps single-view $Z_{\max}$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\textwidth]{/tmp/sn_figs/FigS1.pdf}
+\caption{Equatorial tropical karst systematics modeled on the Batu Caves proxy limestone massif. Panel (a) shows how dry-to-monsoon pore saturation across porosity $\phi \in [0, 15]\%$ adds up to $2{,}394\text{ g\,cm}^{-2}$ along the $159.6$~m oblique rock path, masking an equivalent $1.23$ to $10.63$~m air cave while yielding a $3.5\sigma$ to $5.7\sigma$ $30$-day time-lapse hydrogeological signal above $\phi = 10\%$. Panel (b) evaluates the Feynman-scaling geomagnetic cutoff flux ratio relative to midlatitude ($R_{\mathrm{ref}} = 3.0$~GV), demonstrating strong suppression of low-energy open-sky calibration muons ($-19.5\%$ integrated above $1.0$~GeV at $R_c = 16.5$~GV) versus zero attenuation in the deep-rock transmission band.}
+\label{fig:supp_karst}
+\end{figure}
+
+Second, regional Malaysian evaluations of global $30$~m digital elevation models report vertical RMSE values from $1.86$~m against GNSS benchmarks to $6.42$~m against ICESat-2 altimetry~\cite{sibaruddin2026}, alongside tropical canopy height biases partially mitigated by bare-earth products such as FABDEM~\cite{hawker2022fabdem}. Propagating uniform elevation shifts through our $C^2$ cliff ray tracer shows that $1.86$~m RMSE shifts column opacity by $0.66\%$ ($1.51\%$ flux bias), whereas $6.42$~m RMSE induces a $2.30\%$ opacity error ($5.24\%$ flux bias) that rivals intrinsic rock heterogeneity and requires high-resolution airborne LiDAR for steep overhangs.
+
+Third, near the geomagnetic equator in Peninsular Malaysia where vertical cutoff rigidities reach $R_c = 15.5$ to $17.2$~GV~\cite{smart2005}, evaluating a closed-form Gaisser, Engel, and Resconi~\cite{gaisser2016} Feynman-scaling cascade cutoff relative to mid-latitude $R_{\mathrm{ref}} = 3.0$~GV yields strong low-energy open-sky suppression ($-19.48\%$ integrated above $1.0$~GeV and $-25.29\%$ above $0.5$~GeV at $R_c = 16.5$~GV) alongside zero attenuation above $75$~GeV inside rock (Figure~\ref{fig:supp_karst}b). Normalizing an equatorial open-sky detector calibration run against a mid-latitude spectrum such as Guan et al.~\cite{guan2016} therefore propagates directly into underground transmission ratios as an apparent $+8.57\%$ to $+11.13\%$ rock-density bias unless latitude-aware models such as PARMA~\cite{sato2016} are incorporated.
+
+\bibliographystyle{sn-mathphys-num}
+\bibliography{references}
+
+\end{document}

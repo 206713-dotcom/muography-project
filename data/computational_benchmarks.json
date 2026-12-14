@@ -257,5 +257,55 @@
       "total_evals": 152,
       "total_time_s": 22.6
     }
-  }
+  },
+  "vitells_gross_bootstrap": {
+    "n_maps": 400,
+    "n_bootstrap": 1000,
+    "N1_baseline": 4.8226,
+    "N1_sd": 0.464,
+    "N2_baseline": 12.2289,
+    "N2_sd": 0.494,
+    "Z_local_baseline": 6.2389,
+    "Z_local_sd": 0.005,
+    "exposure_factor_baseline": 1.5569,
+    "exposure_factor_sd": 0.0027
+  },
+  "k_station_gradient_scaling": [
+    {
+      "K_stations": 1,
+      "N_params": 5,
+      "adjoint_ms": 8.5,
+      "central_fd_ms": 86.9,
+      "speedup": 10.3
+    },
+    {
+      "K_stations": 2,
+      "N_params": 10,
+      "adjoint_ms": 16.0,
+      "central_fd_ms": 343.4,
+      "speedup": 21.4
+    },
+    {
+      "K_stations": 3,
+      "N_params": 15,
+      "adjoint_ms": 23.2,
+      "central_fd_ms": 699.6,
+      "speedup": 30.1
+    },
+    {
+      "K_stations": 4,
+      "N_params": 20,
+      "adjoint_ms": 29.2,
+      "central_fd_ms": 1337.1,
+      "speedup": 45.7
+    },
+    {
+      "K_stations": 5,
+      "N_params": 25,
+      "adjoint_ms": 47.8,
+      "central_fd_ms": 2417.2,
+      "speedup": 50.6
+    }
+  ],
+  "process_peak_rss_MB": 136.8
 }

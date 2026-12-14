@@ -10,6 +10,7 @@ Outputs:
 from __future__ import annotations
 
 import json
+import resource
 import sys
 import time
 import tracemalloc
@@ -17,10 +18,17 @@ from pathlib import Path
 
 import numpy as np
 from scipy.integrate import quad
-from scipy.optimize import minimize
+from scipy.optimize import brentq, minimize
+from scipy.stats import norm
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
+
+from diffmuoed.inference import (
+    euler_characteristic_2d,
+    generate_correlated_null_fields,
+    vitells_gross_p_global,
+)
 
 from diffmuoed import (
     DiffMuOEDOptimizer,
@@ -481,6 +489,96 @@ def run_cost_scaling_and_ablation() -> dict:
     return {"scaling": scaling_rows, "ablation": ablation, "multistart": multistart}
 
 
+def run_vitells_gross_bootstrap(n_boot: int = 1000) -> dict:
+    """1,000-resample bootstrap uncertainty quantification for 2D Vitells-Gross (N1, N2, Z_local)."""
+    maps = generate_correlated_null_fields(n_trials=400, grid_shape=(41, 41), sigma_psf_pixels=2.0, seed=2026)
+    u1, u2 = 0.5, 2.0
+    phi1 = np.array([euler_characteristic_2d(m, u1) for m in maps], dtype=float)
+    phi2 = np.array([euler_characteristic_2d(m, u2) for m in maps], dtype=float)
+    target_p = float(norm.sf(5.0))
+    p1_loc = float(norm.sf(np.sqrt(u1)))
+    p2_loc = float(norm.sf(np.sqrt(u2)))
+    s1, s2 = np.sqrt(u1), np.sqrt(u2)
+
+    def _solve(m1: float, m2: float):
+        y1 = (m1 - p1_loc) * np.exp(0.5 * u1)
+        y2 = (m2 - p2_loc) * np.exp(0.5 * u2)
+        n2 = (y2 - y1) / (s2 - s1)
+        n1 = y1 - s1 * n2
+        zr = float(brentq(lambda z: vitells_gross_p_global(z, n1, n2) - target_p, 4.5, 8.0))
+        return n1, n2, zr, (zr / 5.0) ** 2
+
+    n1_0, n2_0, z_0, f_0 = _solve(float(phi1.mean()), float(phi2.mean()))
+    rng = np.random.default_rng(42)
+    bn1, bn2, bz, bf = [], [], [], []
+    for _ in range(n_boot):
+        idx = rng.integers(0, len(maps), size=len(maps))
+        n1, n2, zr, fr = _solve(float(phi1[idx].mean()), float(phi2[idx].mean()))
+        bn1.append(n1); bn2.append(n2); bz.append(zr); bf.append(fr)
+
+    return {
+        "n_maps": 400,
+        "n_bootstrap": n_boot,
+        "N1_baseline": n1_0,
+        "N1_sd": float(np.std(bn1, ddof=1)),
+        "N2_baseline": n2_0,
+        "N2_sd": float(np.std(bn2, ddof=1)),
+        "Z_local_baseline": z_0,
+        "Z_local_sd": float(np.std(bz, ddof=1)),
+        "exposure_factor_baseline": f_0,
+        "exposure_factor_sd": float(np.std(bf, ddof=1)),
+    }
+
+
+def run_k_station_gradient_scaling() -> list[dict]:
+    """Measure single-pass adjoint vs central-FD gradient wall time for K = 1..5 stations."""
+    tm_ca = TransportModel(spec=CACO3_SPEC)
+    pyr = PyramidTarget(smooth_eps=0.35)
+    pyr_prior = [
+        (0.0, 0.0, 70.0, 10.0),
+        (-12.0, -8.0, 62.0, 10.0),
+        (12.0, 8.0, 78.0, 10.0),
+        (-10.0, 10.0, 68.0, 10.0),
+        (10.0, -10.0, 72.0, 10.0),
+    ]
+    opt = DiffMuOEDOptimizer(
+        target=pyr, transport=tm_ca, prior_voids=pyr_prior,
+        field_deg=40.0, step_deg=4.0, L_corr_m=10.0, sigma_rho_prior=0.04,
+        global_z_threshold=6.2389, lambda_cost=0.15, smooth_eps=0.35,
+    )
+    base_stations = [
+        [0.0, -40.0, 0.0, 0.4, 0.45],
+        [-40.0, 0.0, 0.4, 0.0, 0.45],
+        [40.0, 0.0, -0.4, 0.0, 0.45],
+        [0.0, 40.0, 0.0, -0.4, 0.45],
+        [-30.0, -30.0, 0.3, 0.3, 0.45],
+    ]
+    rows = []
+    for K in range(1, 6):
+        x = np.array(base_stations[:K], dtype=float).ravel()
+        opt.objective_and_grad(x, K)
+        t0 = time.perf_counter()
+        for _ in range(5):
+            opt.objective_and_grad(x, K)
+        t_adj = (time.perf_counter() - t0) / 5.0
+        eps = 1.0e-5
+        t0 = time.perf_counter()
+        for j in range(5 * K):
+            xp = x.copy(); xp[j] += eps
+            xm = x.copy(); xm[j] -= eps
+            opt.objective_and_grad(xp, K)
+            opt.objective_and_grad(xm, K)
+        t_fd = time.perf_counter() - t0
+        rows.append({
+            "K_stations": K,
+            "N_params": 5 * K,
+            "adjoint_ms": t_adj * 1000.0,
+            "central_fd_ms": t_fd * 1000.0,
+            "speedup": t_fd / t_adj,
+        })
+    return rows
+
+
 def main() -> None:
     print("1. Running flux quadrature convergence...")
     flux_conv = run_flux_quadrature_convergence()
@@ -511,6 +609,18 @@ def main() -> None:
             d = res[m]
             print(f"      {m:12s}: final_J={d['final_J_days']:.2f} d, evals={d['total_evals']}, time={d['total_time_s']:.2f} s, hit_eval={d['evals_to_target']}")
 
+    print("5. Running Vitells-Gross 1,000-resample bootstrap...")
+    vg_boot = run_vitells_gross_bootstrap(1000)
+    print(
+        f"   N1={vg_boot['N1_baseline']:.3f}+/-{vg_boot['N1_sd']:.3f}, "
+        f"N2={vg_boot['N2_baseline']:.3f}+/-{vg_boot['N2_sd']:.3f}, "
+        f"Z_local={vg_boot['Z_local_baseline']:.3f}+/-{vg_boot['Z_local_sd']:.3f}"
+    )
+
+    print("6. Running K=1..5 adjoint vs central-FD scaling...")
+    k_scaling = run_k_station_gradient_scaling()
+    rss_mb = resource.getrusage(resource.RUSAGE_SELF).ru_maxrss / 1024.0
+
     out = {
         "flux_quadrature_convergence": flux_conv,
         "grf_quadrature_convergence": grf_conv,
@@ -518,6 +628,9 @@ def main() -> None:
         "cost_scaling": cost_abl["scaling"],
         "optimizer_ablation": cost_abl["ablation"],
         "multistart_lbfgsb_3starts": cost_abl["multistart"],
+        "vitells_gross_bootstrap": vg_boot,
+        "k_station_gradient_scaling": k_scaling,
+        "process_peak_rss_MB": rss_mb,
     }
     out_path = ROOT / "data" / "computational_benchmarks.json"
     out_path.write_text(json.dumps(out, indent=2))
